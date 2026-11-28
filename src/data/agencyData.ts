@@ -488,7 +488,7 @@ export const WHY_CHOOSE_US_DATA = [
     description:
       "Distinctive, award-grade aesthetics that make your company stand out in saturated digital spaces and command premium positioning.",
     stat: "50+",
-    statLabel: "Design Accolades",
+    statLabel: "Design Distinctions",
   },
   {
     id: "tech-execution",
