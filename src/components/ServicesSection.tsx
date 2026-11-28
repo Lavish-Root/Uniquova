@@ -245,7 +245,7 @@ function ServiceCard({
       </Link>
 
       {/* Pill Tags: Automatically synced with auto-cycle OR manual hover */}
-      <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-auto">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {service.tags.map((tag, tIdx) => {
           const isSelected = activeTagIndex === tIdx;
           return (
@@ -259,11 +259,10 @@ function ServiceCard({
               onMouseLeave={() => {
                 setIsManualTagHover(false);
               }}
-              className={`text-[11px] sm:text-[12px] font-medium px-3 py-1 sm:py-1.5 rounded-full border transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 ${
-                isSelected
+              className={`text-[11px] sm:text-[12px] font-medium px-3 py-1 sm:py-1.5 rounded-full border transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 ${isSelected
                   ? "bg-slate-900 text-white border-slate-900 shadow-xs scale-105"
                   : "bg-slate-100/90 text-slate-700 border-slate-200/60 hover:bg-slate-200 hover:text-slate-900"
-              }`}
+                }`}
             >
               {isSelected && (
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-300 animate-pulse shrink-0" />

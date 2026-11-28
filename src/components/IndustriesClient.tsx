@@ -229,26 +229,23 @@ export default function IndustriesClient() {
               {/* Featured All Sectors Full-Width Header Pill */}
               <button
                 onClick={() => setSelectedSector("all")}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 ${
-                  selectedSector === "all"
-                    ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md shadow-primary/25 font-bold"
-                    : "bg-white text-dark-muted hover:text-dark border border-border/80 shadow-2xs"
-                }`}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 ${selectedSector === "all"
+                  ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md shadow-primary/25 font-bold"
+                  : "bg-white text-dark-muted hover:text-dark border border-border/80 shadow-2xs"
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <Layers
-                    className={`w-4 h-4 ${
-                      selectedSector === "all" ? "text-white" : "text-primary"
-                    }`}
+                    className={`w-4 h-4 ${selectedSector === "all" ? "text-white" : "text-primary"
+                      }`}
                   />
                   <span className="font-bold">All Sectors Overview</span>
                 </div>
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                    selectedSector === "all"
-                      ? "bg-white/20 text-white"
-                      : "bg-softBg text-dark-muted border border-border/60"
-                  }`}
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${selectedSector === "all"
+                    ? "bg-white/20 text-white"
+                    : "bg-softBg text-dark-muted border border-border/60"
+                    }`}
                 >
                   {industries.length} Sectors
                 </span>
@@ -264,16 +261,14 @@ export default function IndustriesClient() {
                     <button
                       key={ind.id}
                       onClick={() => setSelectedSector(ind.id)}
-                      className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 text-left ${
-                        isActive
-                          ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md shadow-primary/25 font-bold scale-[1.01] border-transparent"
-                          : "bg-white text-dark-muted hover:text-dark border border-border/80 shadow-2xs hover:border-primary/40"
-                      }`}
+                      className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 text-left ${isActive
+                        ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md shadow-primary/25 font-bold scale-[1.01] border-transparent"
+                        : "bg-white text-dark-muted hover:text-dark border border-border/80 shadow-2xs hover:border-primary/40"
+                        }`}
                     >
                       <Icon
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          isActive ? "text-white" : "text-primary"
-                        }`}
+                        className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-white" : "text-primary"
+                          }`}
                       />
                       <span className="truncate text-[11px] font-semibold">
                         {shortNameMap[ind.id] || ind.title}
@@ -288,11 +283,10 @@ export default function IndustriesClient() {
             <div className="hidden sm:flex flex-wrap xl:flex-nowrap items-center justify-start xl:justify-between gap-2 xl:gap-2.5 pt-3">
               <button
                 onClick={() => setSelectedSector("all")}
-                className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                  selectedSector === "all"
-                    ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md font-bold"
-                    : "bg-white text-dark-muted hover:text-dark border border-border/80 hover:border-primary/40 shadow-2xs"
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${selectedSector === "all"
+                  ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md font-bold"
+                  : "bg-white text-dark-muted hover:text-dark border border-border/80 hover:border-primary/40 shadow-2xs"
+                  }`}
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>All Sectors</span>
@@ -306,11 +300,10 @@ export default function IndustriesClient() {
                   <button
                     key={ind.id}
                     onClick={() => setSelectedSector(ind.id)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                      isActive
-                        ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md font-bold"
-                        : "bg-white text-dark-muted hover:text-dark border border-border/80 hover:border-primary/40 shadow-2xs"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${isActive
+                      ? "bg-gradient-to-r from-primary to-[#8A5CF6] text-white shadow-md font-bold"
+                      : "bg-white text-dark-muted hover:text-dark border border-border/80 hover:border-primary/40 shadow-2xs"
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{ind.title}</span>
@@ -416,9 +409,8 @@ export default function IndustriesClient() {
                         <span className="text-[11px] font-bold text-primary shrink-0 flex items-center gap-0.5">
                           <span>{isWhyExpanded ? "Hide" : "Why Us (3)"}</span>
                           <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                              isWhyExpanded ? "rotate-180" : ""
-                            }`}
+                            className={`w-3.5 h-3.5 transition-transform duration-200 ${isWhyExpanded ? "rotate-180" : ""
+                              }`}
                           />
                         </span>
                       </button>
@@ -470,9 +462,8 @@ export default function IndustriesClient() {
 
                   {/* DESKTOP-ONLY VISUAL SHOWCASE COLUMN (Hidden on mobile to eliminate duplicate stacked image) */}
                   <div
-                    className={`hidden lg:block lg:col-span-5 ${
-                      isReversed ? "lg:order-1" : "lg:order-2"
-                    }`}
+                    className={`hidden lg:block lg:col-span-5 ${isReversed ? "lg:order-1" : "lg:order-2"
+                      }`}
                   >
                     <div className="relative rounded-3xl overflow-hidden border border-border/80 shadow-lg group-hover:shadow-2xl transition-all duration-500 bg-dark/5 h-[460px] flex items-center justify-center">
                       <img
