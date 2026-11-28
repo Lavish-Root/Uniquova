@@ -1437,106 +1437,6 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
     mouseY.set(0);
   };
 
-  // 3D Sphere-Edge Bulge Motion for the Vertical Marquee Cards
-  useEffect(() => {
-    let rafId = 0;
-
-    const updateSphereCurve = () => {
-      const stage = bentoGridRef.current;
-      if (stage) {
-        const stageRect = stage.getBoundingClientRect();
-        const stageCenterY = stageRect.top + stageRect.height / 2;
-        const halfSpan = Math.max(stageRect.height * 0.55, 1);
-
-        const cards = stage.querySelectorAll<HTMLElement>("[data-sphere-card]");
-        cards.forEach((card) => {
-          const rect = card.getBoundingClientRect();
-          const cardCenterY = rect.top + rect.height / 2;
-          const rawT = (cardCenterY - stageCenterY) / halfSpan;
-          const t = Math.max(-1, Math.min(1, rawT));
-          const bulge = Math.max(0, 1 - t * t);
-          const colSide = card.dataset.sphereCol === "1" ? 1 : -1;
-
-          const rotateX = (-t * 13).toFixed(2);
-          const rotateY = (colSide * 4.5).toFixed(2);
-          const translateZ = (bulge * 22).toFixed(2);
-          const scale = (0.92 + bulge * 0.08).toFixed(4);
-
-          card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(${translateZ}px) scale(${scale})`;
-        });
-      }
-      rafId = requestAnimationFrame(updateSphereCurve);
-    };
-
-    rafId = requestAnimationFrame(updateSphereCurve);
-    return () => cancelAnimationFrame(rafId);
-  }, [current.id]);
-
-  const renderCompanyLogo = (story: FounderStory) => {
-    if (story.logoType === "megahr") {
-      return (
-        <div className="flex items-center gap-2.5">
-          <div className="w-5 h-5 grid grid-cols-2 gap-0.5">
-            <div className="w-2 h-2 bg-dark rounded-[1px]" />
-            <div className="w-2 h-2 bg-dark rounded-[1px]" />
-            <div className="w-2 h-2 bg-dark rounded-[1px]" />
-            <div className="w-2 h-2 bg-primary rounded-[1px]" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">MegaHR</span>
-        </div>
-      );
-    }
-    if (story.logoType === "913") {
-      return (
-        <div className="flex items-center gap-2.5">
-          <div className="relative w-5 h-5 flex items-center justify-center">
-            <div className="w-4 h-4 rounded-full border-2 border-dashed border-primary animate-spin-slow" />
-            <div className="w-1.5 h-1.5 rounded-full bg-primary absolute" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">913.ai</span>
-        </div>
-      );
-    }
-    if (story.logoType === "ruuster") {
-      return (
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-[#F97316] rounded-sm rotate-45 flex items-center justify-center">
-            <div className="w-1.5 h-1.5 bg-white rounded-full" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Ruuster</span>
-        </div>
-      );
-    }
-    if (story.logoType === "euroteam") {
-      return (
-        <div className="flex items-center gap-2">
-          <div className="w-4.5 h-4.5 rounded-full bg-[#10B981] flex items-center justify-center text-white text-[10px] font-black">
-            E
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Euroteam</span>
-        </div>
-      );
-    }
-    if (story.logoType === "needle") {
-      return (
-        <div className="flex items-center gap-2.5">
-          <div className="w-4.5 h-4.5 rounded-full bg-primary flex items-center justify-center">
-            <div className="w-1.5 h-1.5 rounded-full bg-white" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Needle</span>
-        </div>
-      );
-    }
-    return (
-      <div className="flex items-center gap-2">
-        <div className="px-1.5 py-0.5 rounded bg-[#1C593F] text-white text-[10px] font-black tracking-widest uppercase">
-          OUTSET
-        </div>
-        <span className="font-extrabold text-2xl text-dark tracking-tight">Outset Law</span>
-      </div>
-    );
-  };
-
   return (
     <section
       id="trusted-by"
@@ -1555,9 +1455,9 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
               opacity: smoothHeaderOpacity,
               transformStyle: "preserve-3d",
             }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-dark tracking-tight leading-tight mb-4 will-change-transform"
+            className="text-3xl sm:text-4xl lg:text-5xl font-black text-dark tracking-tight leading-tight will-change-transform"
           >
-            Don&apos;t just take <span className="gradient-text">our word.</span>
+            Trusted by <span className="gradient-text">AI founders</span>
           </motion.h2>
 
           <motion.p
@@ -1566,9 +1466,9 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
               scale: smoothSubtitleScale,
               opacity: smoothSubtitleOpacity,
             }}
-            className="text-base sm:text-lg text-dark-muted font-normal leading-relaxed max-w-2xl mx-auto will-change-transform"
+            className="text-sm sm:text-base text-dark-muted font-medium mt-1.5 max-w-xl mx-auto will-change-transform"
           >
-            Hear it out from the partners we work with
+            Straight from the founders we work with
           </motion.p>
         </div>
 
@@ -1714,8 +1614,11 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                 rotateY: smoothTiltY,
                 transformStyle: "preserve-3d",
               }}
-              className="lg:col-span-7 w-full h-[360px] sm:h-[400px] lg:h-[430px] overflow-hidden will-change-transform relative rounded-[22px] sm:rounded-[28px] bg-transparent px-1"
+              className="lg:col-span-7 w-full h-[360px] sm:h-[400px] lg:h-[430px] overflow-hidden will-change-transform relative rounded-[22px] sm:rounded-[28px] bg-[#0E0C18]/5 border border-primary/15"
             >
+              {/* Soft Gradient Overlay Fades at Top & Bottom */}
+              <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#F5EFFF] via-[#FAF8FF]/70 to-transparent z-20 pointer-events-none" />
+              <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#EBE2FF] via-[#FAF8FF]/70 to-transparent z-20 pointer-events-none" />
 
               {/* Animated Presence for Smooth Seamless Founder Switch */}
               <AnimatePresence mode="wait" custom={direction}>
@@ -1725,14 +1628,17 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                   initial={{
                     opacity: 0,
                     scale: 0.96,
+                    filter: "blur(4px)",
                   }}
                   animate={{
                     opacity: 1,
                     scale: 1,
+                    filter: "blur(0px)",
                   }}
                   exit={{
                     opacity: 0,
                     scale: 0.96,
+                    filter: "blur(4px)",
                   }}
                   transition={{
                     duration: 0.35,
@@ -1752,9 +1658,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                           <Link
                             key={`${item.id}-c1-${idx}`}
                             href={item.projectLink || "/our-work"}
-                            data-sphere-card
-                            data-sphere-col="1"
-                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-transparent border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(117,69,245,0.12)] hover:shadow-glow-sm cursor-pointer transition-[border-color,box-shadow] duration-300 ease-out shrink-0 will-change-transform block"
+                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#0A0910] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
                           >
                             <img
                               src={item.image}
@@ -1784,9 +1688,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                           <Link
                             key={`${item.id}-c2-${idx}`}
                             href={item.projectLink || "/our-work"}
-                            data-sphere-card
-                            data-sphere-col="2"
-                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-transparent border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(117,69,245,0.12)] hover:shadow-glow-sm cursor-pointer transition-[border-color,box-shadow] duration-300 ease-out shrink-0 will-change-transform block"
+                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#16151E] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
                           >
                             <img
                               src={item.image}
