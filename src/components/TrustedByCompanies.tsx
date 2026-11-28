@@ -1614,7 +1614,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                 rotateY: smoothTiltY,
                 transformStyle: "preserve-3d",
               }}
-              className="lg:col-span-7 w-full h-[360px] sm:h-[400px] lg:h-[430px] overflow-hidden will-change-transform relative rounded-[22px] sm:rounded-[28px] bg-[#0E0C18]/5 border border-primary/15"
+              className="lg:col-span-7 -mx-4 px-4 sm:-mx-6 sm:px-6 h-[360px] sm:h-[400px] lg:h-[430px] overflow-hidden will-change-transform relative rounded-[22px] sm:rounded-[28px]"
             >
               {/* Soft Gradient Overlay Fades at Top & Bottom */}
               <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#F5EFFF] via-[#FAF8FF]/70 to-transparent z-20 pointer-events-none" />
@@ -1647,7 +1647,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                   className="grid grid-cols-2 gap-3 sm:gap-4 h-full w-full"
                 >
                   {/* Column 1: Continuous Vertical Marquee Up */}
-                  <div className="h-full overflow-hidden">
+                  <div className="h-full">
                     <div className="animate-marquee-up pause-on-hover flex flex-col gap-3 sm:gap-3.5 will-change-transform">
                       {(() => {
                         const col1 = (current.col1Items && current.col1Items.length > 0)
@@ -1658,7 +1658,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                           <Link
                             key={`${item.id}-c1-${idx}`}
                             href={item.projectLink || "/our-work"}
-                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#0A0910] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
+                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#0A0910] border border-primary/20 hover:border-primary/60 shadow-[0_6px_16px_rgba(21,19,35,0.10)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
                           >
                             <img
                               src={item.image}
@@ -1674,7 +1674,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                   </div>
 
                   {/* Column 2: Continuous Vertical Marquee Down */}
-                  <div className="h-full overflow-hidden">
+                  <div className="h-full">
                     <div className="animate-marquee-down pause-on-hover flex flex-col gap-3 sm:gap-3.5 will-change-transform">
                       {(() => {
                         const col2 = (current.col2Items && current.col2Items.length > 0)
@@ -1688,7 +1688,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                           <Link
                             key={`${item.id}-c2-${idx}`}
                             href={item.projectLink || "/our-work"}
-                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#16151E] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
+                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#16151E] border border-primary/20 hover:border-primary/60 shadow-[0_6px_16px_rgba(21,19,35,0.10)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
                           >
                             <img
                               src={item.image}
