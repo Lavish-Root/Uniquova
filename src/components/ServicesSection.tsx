@@ -34,12 +34,12 @@ const CORE_SERVICES: ServiceCardData[] = [
     defaultImage: "/images/services/ecom_shopping_store.jpg",
     link: "/services/ecommerce",
     tags: [
-      { label: "Amazon management", image: "/images/services/ecommerce_bg_1.jpg" },
-      { label: "Flipkart operations", image: "/images/services/ecommerce_bg_3.jpg" },
-      { label: "PPC ad campaigns", image: "/images/services/ecom_digital_retail.jpg" },
+      { label: "Amazon FBA", image: "/images/services/ecommerce_bg_1.jpg" },
+      { label: "Flipkart Ops", image: "/images/services/ecommerce_bg_3.jpg" },
+      { label: "PPC Campaigns", image: "/images/services/ecom_digital_retail.jpg" },
       { label: "Listing SEO", image: "/images/services/ecom_packages.jpg" },
-      { label: "Product catalogs", image: "/images/services/ecom_shopping_store.jpg" },
-      { label: "Storefront design", image: "/images/services/ecom_laptop_cart.jpg" },
+      { label: "A+ Catalogs", image: "/images/services/ecom_shopping_store.jpg" },
+      { label: "Brand Stores", image: "/images/services/ecom_laptop_cart.jpg" },
     ],
   },
   {
@@ -176,7 +176,7 @@ function ServiceCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="group flex flex-col cursor-pointer"
+      className="group flex flex-col h-full cursor-pointer"
       onMouseEnter={() => {
         setIsHovered(true);
       }}
