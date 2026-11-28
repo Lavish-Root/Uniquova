@@ -388,7 +388,7 @@ export default function WhyChooseUs() {
   });
 
   return (
-    <section className="pt-12 pb-10 sm:pt-16 sm:pb-12 lg:pt-28 lg:pb-16 bg-[#FAF9FF] relative overflow-hidden">
+    <section className="pt-12 pb-6 sm:pt-16 sm:pb-8 lg:pt-28 lg:pb-10 bg-[#FAF9FF] relative overflow-hidden">
       {/* Ambient background glows */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary-100/50 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-200/40 rounded-full blur-3xl pointer-events-none" />
@@ -406,7 +406,7 @@ export default function WhyChooseUs() {
               <span className="gradient-text">Business Goals.</span>
             </>
           }
-          subtitle="We bridge the gap between imaginative creative design and rigorous engineering. Every line of code and every brand identity is crafted with one clear objective: driving measurable commercial results for your enterprise."
+          subtitle="We believe great digital experiences go beyond appearances. By bringing creativity and technology together, we create brands and digital solutions that connect with people, strengthen your presence and move your business forward."
         />
 
         {/* Luminous Timeline Scroll Beam Container with Sequential Touch-Activated Hover */}
