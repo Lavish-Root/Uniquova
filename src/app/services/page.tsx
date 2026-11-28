@@ -8,12 +8,12 @@ import { SERVICES_DATA } from "@/data/agencyData";
 export const metadata: Metadata = {
   title: "Digital Agency Services — E-commerce, Web, App, Brand & Design",
   description:
-    "Explore UNIQOVA's full suite of digital agency services: Amazon & Flipkart marketplace management, Next.js web development, mobile apps, and brand design.",
+    "Explore UNIQUOVA's full suite of digital agency services: Amazon & Flipkart marketplace management, Next.js web development, mobile apps, and brand design.",
   alternates: {
     canonical: "/services",
   },
   openGraph: {
-    title: "Digital Agency Services — UNIQOVA | Full-Stack Capabilities",
+    title: "Digital Agency Services — UNIQUOVA | Full-Stack Capabilities",
     description:
       "End-to-end e-commerce solutions, high-performance web development, cross-platform mobile apps, and strategic branding built to scale your business.",
     url: "https://uniquova.com/services",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Digital Agency Services — UNIQOVA",
+    title: "Digital Agency Services — UNIQUOVA",
     description: "Explore our integrated digital capabilities: e-commerce scaling, web apps, mobile engineering, and branding.",
     images: ["/images/hero-reference.jpg"],
   },
@@ -47,7 +47,7 @@ export default function ServicesPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "UNIQUOVA Digital Services",
-    description: "Complete list of digital agency services provided by UNIQOVA",
+    description: "Complete list of digital agency services provided by UNIQUOVA",
     itemListElement: SERVICES_DATA.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,

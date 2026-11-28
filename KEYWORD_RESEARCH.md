@@ -1,4 +1,4 @@
-# UNIQOVA — Strategic Keyword Research & Intent Strategy
+# UNIQUOVA — Strategic Keyword Research & Intent Strategy
 
 **Target Market:** India (Tier 1 & Tier 2 e-commerce hubs: Delhi NCR, Mumbai, Bengaluru, Hyderabad, Jaipur, Surat, Ahmedabad) with international expansion (US, UK, UAE seller exports).  
 **Core Business Priority:** E-commerce Management & Marketplace Growth (Amazon, Flipkart, Multi-channel, Cataloging, PPC).  
@@ -91,7 +91,7 @@ Search queries in the digital agency and marketplace management landscape divide
 
 ## 3. Keyword Cannibalization Prevention Guidelines
 
-To prevent two pages on UNIQOVA from competing for identical search queries in Google's index, strict keyword boundaries are established:
+To prevent two pages on UNIQUOVA from competing for identical search queries in Google's index, strict keyword boundaries are established:
 
 1. **Amazon Management vs Amazon PPC:**
    - `/services/amazon-account-management` targets end-to-end seller operations (BuyBox, account health, inventory, listing creation, FBA logistics).

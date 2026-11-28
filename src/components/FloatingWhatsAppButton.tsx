@@ -142,7 +142,7 @@ export default function FloatingWhatsAppButton() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleClick}
-          title="Direct WhatsApp Chat with UNIQOVA"
+          title="Direct WhatsApp Chat with UNIQUOVA"
           className="relative z-10 w-14 h-14 sm:w-15 sm:h-15 rounded-full bg-gradient-to-tr from-[#128C7E] via-[#25D366] to-[#25D366] text-white flex items-center justify-center shadow-[0_8px_30px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_40px_rgba(37,211,102,0.65)] border-2 border-white/80 backdrop-blur-md transition-all duration-300 hover:scale-110 active:scale-95 group-hover:rotate-6 cursor-pointer"
         >
           {/* Official WhatsApp SVG Vector Icon */}

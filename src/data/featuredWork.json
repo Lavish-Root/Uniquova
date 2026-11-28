@@ -1,20 +1,20 @@
 [
   {
-    "id": "ecommerce-work",
-    "title": "Apex Direct — D2C & Marketplace Store",
-    "domain": "E-commerce Solutions",
-    "tagline": "Amazon & Flipkart Multi-Channel Growth",
-    "image": "/images/portfolio/apex_ecommerce.jpg",
-    "domainLink": "/services/ecommerce",
+    "id": "featured-1795863853920",
+    "title": "s",
+    "domain": "Website Development",
+    "tagline": "High-Performance Next.js Architecture",
+    "image": "/images/portfolio/featured_work_1795863877441_fmjep.webp",
+    "domainLink": "/our-work",
     "order": 1
   },
   {
-    "id": "web-dev-work",
-    "title": "Manufacturing Art — High-Speed Web App",
-    "domain": "Website Development",
-    "tagline": "Next.js Production Architecture & UI/UX",
-    "image": "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_480.webp",
-    "domainLink": "/services/web-development",
+    "id": "featured-1795862459243",
+    "title": ".",
+    "domain": "App Development",
+    "tagline": "High-Performance Next.js Architecture",
+    "image": "/images/portfolio/featured_work_1795863911937_izcdt.webp",
+    "domainLink": "/our-work",
     "order": 2
   },
   {
@@ -22,26 +22,35 @@
     "title": "Zenith Health — iOS & Android Mobile App",
     "domain": "App Development",
     "tagline": "Native 60fps Mobile Performance & Telehealth",
-    "image": "/images/selected_work/7FldzCFmPc3PkirvuWP1hV6M_480.webp",
-    "domainLink": "/services/app-development",
+    "image": "/images/portfolio/featured_work_1795885167733_obiex.webp",
+    "domainLink": "/our-work",
     "order": 3
+  },
+  {
+    "id": "featured-1795863426435",
+    "title": ".",
+    "domain": "Branding",
+    "tagline": "High-Performance Next.js Architecture",
+    "image": "/images/portfolio/featured_work_1795885188655_lppr1.webp",
+    "domainLink": "/our-work",
+    "order": 4
+  },
+  {
+    "id": "web-dev-work",
+    "title": "Manufacturing Art — High-Speed Web App",
+    "domain": "Website Development",
+    "tagline": "Next.js Production Architecture & UI/UX",
+    "image": "/images/portfolio/featured_work_1795885209930_0clno.webp",
+    "domainLink": "/our-work",
+    "order": 5
   },
   {
     "id": "branding-work",
     "title": "MegaHR — Metro Takeover Brand System",
     "domain": "Branding & Identity",
     "tagline": "Visual Identity, Design Tokens & Guidelines",
-    "image": "/images/selected_work/HAegA2N4CzuRhh4T7urCIBx84M_480.webp",
-    "domainLink": "/services/branding",
-    "order": 4
-  },
-  {
-    "id": "graphic-design-work",
-    "title": "DeluPay — 3D Visual Identity & Motion",
-    "domain": "Graphic Designing",
-    "tagline": "High-CTR Ads, 3D Mockups & Social Creatives",
-    "image": "/images/selected_work/AqzNoOtPPVkoo2wVZLMef3uhL8o_480.webp",
-    "domainLink": "/services/graphic-designing",
-    "order": 5
+    "image": "/images/portfolio/featured_work_1795863972366_7q5lc.webp",
+    "domainLink": "/our-work",
+    "order": 6
   }
 ]

@@ -32,7 +32,7 @@ async function saveBase64Image(dataUri: string, folder: string, prefix: string):
 }
 
 async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
   try {
     const data = await fs.readFile(CONFIG_FILE, "utf-8");
     const config = JSON.parse(data);
@@ -73,6 +73,59 @@ async function writeServices(items: CoreServiceItem[]): Promise<void> {
   await fs.writeFile(DATA_FILE, JSON.stringify(items, null, 2), "utf-8");
 }
 
+async function upsertService(body: Partial<CoreServiceItem>) {
+  if (!body || !body.title || !body.domain) {
+    return NextResponse.json({ success: false, message: "Domain and Title are required" }, { status: 400 });
+  }
+
+  const services = await readServices();
+
+  // Process defaultImage if base64
+  let defaultImage = body.defaultImage || "/images/services/web_dev_bg.jpg";
+  if (defaultImage.startsWith("data:image/")) {
+    defaultImage = await saveBase64Image(defaultImage, "services", "service_default");
+  }
+
+  // Process tags if any have base64 images
+  const processedTags: ServiceTag[] = [];
+  if (Array.isArray(body.tags)) {
+    for (let i = 0; i < body.tags.length; i++) {
+      const tag = body.tags[i];
+      let tagImg = tag.image || defaultImage;
+      if (tagImg.startsWith("data:image/")) {
+        tagImg = await saveBase64Image(tagImg, "services", `tag_${i}`);
+      }
+      processedTags.push({
+        label: tag.label || "",
+        image: tagImg,
+      });
+    }
+  }
+
+  const serviceId = body.id || `service-${Date.now()}`;
+  const existingIndex = services.findIndex((s) => s.id === serviceId);
+
+  const serviceItem: CoreServiceItem = {
+    id: serviceId,
+    slug: body.slug || serviceId.replace(/[^a-z0-9-]/gi, "").toLowerCase(),
+    domain: body.domain.trim(),
+    title: body.title.trim(),
+    defaultImage,
+    link: body.link || `/services/${body.slug || serviceId}`,
+    order: typeof body.order === "number" ? body.order : services.length + 1,
+    tags: processedTags,
+  };
+
+  if (existingIndex >= 0) {
+    services[existingIndex] = serviceItem;
+  } else {
+    services.push(serviceItem);
+  }
+
+  await writeServices(services);
+  return NextResponse.json({ success: true, service: serviceItem }, { headers: NO_CACHE_HEADERS });
+}
+
 // GET: Fetch all core digital services
 export async function GET() {
   try {
@@ -95,56 +148,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    if (!body || !body.title || !body.domain) {
-      return NextResponse.json({ success: false, message: "Domain and Title are required" }, { status: 400 });
-    }
-
-    const services = await readServices();
-
-    // Process defaultImage if base64
-    let defaultImage = body.defaultImage || "/images/services/web_dev_bg.jpg";
-    if (defaultImage.startsWith("data:image/")) {
-      defaultImage = await saveBase64Image(defaultImage, "services", "service_cover");
-    }
-
-    // Process tags if any have base64 images
-    const processedTags: ServiceTag[] = [];
-    if (Array.isArray(body.tags)) {
-      for (let i = 0; i < body.tags.length; i++) {
-        const tag = body.tags[i];
-        let tagImg = tag.image || defaultImage;
-        if (tagImg.startsWith("data:image/")) {
-          tagImg = await saveBase64Image(tagImg, "services", `service_tag_${i}`);
-        }
-        processedTags.push({
-          label: tag.label || "",
-          image: tagImg,
-        });
-      }
-    }
-
-    const serviceId = body.id || `service-${Date.now()}`;
-    const existingIndex = services.findIndex((s) => s.id === serviceId);
-
-    const serviceItem: CoreServiceItem = {
-      id: serviceId,
-      slug: body.slug || serviceId.replace(/[^a-z0-9-]/gi, "").toLowerCase(),
-      domain: body.domain.trim(),
-      title: body.title.trim(),
-      defaultImage,
-      link: body.link || `/services/${body.slug || serviceId}`,
-      order: typeof body.order === "number" ? body.order : services.length + 1,
-      tags: processedTags,
-    };
-
-    if (existingIndex >= 0) {
-      services[existingIndex] = serviceItem;
-    } else {
-      services.push(serviceItem);
-    }
-
-    await writeServices(services);
-    return NextResponse.json({ success: true, service: serviceItem }, { headers: NO_CACHE_HEADERS });
+    return await upsertService(body);
   } catch (error) {
     return NextResponse.json(
       { success: false, message: error instanceof Error ? error.message : "Failed to save core service" },
@@ -168,9 +172,9 @@ export async function PUT(request: Request) {
       return NextResponse.json({ success: true, services: body.services }, { headers: NO_CACHE_HEADERS });
     }
 
-    // Otherwise single item update
-    if (body.id) {
-      return POST(request);
+    // Otherwise single item update using already-parsed body
+    if (body && body.id) {
+      return await upsertService(body);
     }
 
     return NextResponse.json({ success: false, message: "Invalid payload" }, { status: 400 });

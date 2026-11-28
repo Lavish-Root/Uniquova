@@ -32,7 +32,7 @@ async function saveBase64Image(dataUri: string, folder: string, prefix: string):
 }
 
 async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
   try {
     const data = await fs.readFile(CONFIG_FILE, "utf-8");
     const config = JSON.parse(data);
@@ -73,6 +73,53 @@ async function writeIndustries(items: IndustryItem[]): Promise<void> {
   await fs.writeFile(DATA_FILE, JSON.stringify(items, null, 2), "utf-8");
 }
 
+async function upsertIndustry(body: Partial<IndustryItem>) {
+  if (!body || !body.title || !body.id) {
+    return NextResponse.json({ success: false, message: "Sector ID and Title are required" }, { status: 400 });
+  }
+
+  const industries = await readIndustries();
+
+  // Process image if base64
+  let image = body.image || "/images/industries/ecommerce.jpg";
+  if (image.startsWith("data:image/")) {
+    image = await saveBase64Image(image, "industries", "industry_cover");
+  }
+
+  const industryId = body.id.trim();
+  const existingIndex = industries.findIndex((i) => i.id === industryId);
+
+  const industryItem: IndustryItem = {
+    id: industryId,
+    title: body.title.trim(),
+    tag: body.tag ? body.tag.trim() : "Specialized Sector",
+    icon: body.icon || "ShoppingBag",
+    image,
+    order: typeof body.order === "number" ? body.order : industries.length + 1,
+    accent: body.accent || {
+      bg: "from-emerald-500/10 via-purple-500/5 to-transparent",
+      border: "border-emerald-500/20",
+      badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      badgeText: "text-emerald-600",
+      glow: "rgba(16, 185, 129, 0.15)",
+    },
+    description: body.description || "",
+    solutions: Array.isArray(body.solutions) ? body.solutions : [],
+    metrics: Array.isArray(body.metrics) ? body.metrics : [],
+    floatingBadges: Array.isArray(body.floatingBadges) ? body.floatingBadges : [],
+    whyUniquova: Array.isArray(body.whyUniquova) ? body.whyUniquova : [],
+  };
+
+  if (existingIndex >= 0) {
+    industries[existingIndex] = industryItem;
+  } else {
+    industries.push(industryItem);
+  }
+
+  await writeIndustries(industries);
+  return NextResponse.json({ success: true, industry: industryItem }, { headers: NO_CACHE_HEADERS });
+}
+
 // GET: Fetch all industry items
 export async function GET() {
   try {
@@ -95,50 +142,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    if (!body || !body.title || !body.id) {
-      return NextResponse.json({ success: false, message: "Sector ID and Title are required" }, { status: 400 });
-    }
-
-    const industries = await readIndustries();
-
-    // Process image if base64
-    let image = body.image || "/images/industries/ecommerce.jpg";
-    if (image.startsWith("data:image/")) {
-      image = await saveBase64Image(image, "industries", "industry_cover");
-    }
-
-    const industryId = body.id.trim();
-    const existingIndex = industries.findIndex((i) => i.id === industryId);
-
-    const industryItem: IndustryItem = {
-      id: industryId,
-      title: body.title.trim(),
-      tag: body.tag ? body.tag.trim() : "Specialized Sector",
-      icon: body.icon || "ShoppingBag",
-      image,
-      order: typeof body.order === "number" ? body.order : industries.length + 1,
-      accent: body.accent || {
-        bg: "from-emerald-500/10 via-purple-500/5 to-transparent",
-        border: "border-emerald-500/20",
-        badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        badgeText: "text-emerald-600",
-        glow: "rgba(16, 185, 129, 0.15)",
-      },
-      description: body.description || "",
-      solutions: Array.isArray(body.solutions) ? body.solutions : [],
-      metrics: Array.isArray(body.metrics) ? body.metrics : [],
-      floatingBadges: Array.isArray(body.floatingBadges) ? body.floatingBadges : [],
-      whyUniquova: Array.isArray(body.whyUniquova) ? body.whyUniquova : [],
-    };
-
-    if (existingIndex >= 0) {
-      industries[existingIndex] = industryItem;
-    } else {
-      industries.push(industryItem);
-    }
-
-    await writeIndustries(industries);
-    return NextResponse.json({ success: true, industry: industryItem }, { headers: NO_CACHE_HEADERS });
+    return await upsertIndustry(body);
   } catch (error) {
     return NextResponse.json(
       { success: false, message: error instanceof Error ? error.message : "Failed to save industry" },
@@ -162,9 +166,9 @@ export async function PUT(request: Request) {
       return NextResponse.json({ success: true, industries: body.industries }, { headers: NO_CACHE_HEADERS });
     }
 
-    // Otherwise single item update
-    if (body.id) {
-      return POST(request);
+    // Otherwise single item update using already-parsed body
+    if (body && body.id) {
+      return await upsertIndustry(body);
     }
 
     return NextResponse.json({ success: false, message: "Invalid payload" }, { status: 400 });

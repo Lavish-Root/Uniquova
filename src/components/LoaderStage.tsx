@@ -11,7 +11,7 @@ import KineticTextLoader from "@/components/KineticTextLoader";
 export default function LoaderStage() {
   return (
     <>
-      {/* Ambient background glowing orbs matching UNIQOVA lavender theme */}
+      {/* Ambient background glowing orbs matching UNIQUOVA lavender theme */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[560px] h-[360px] sm:h-[560px] bg-gradient-to-tr from-[#7545F5]/16 via-[#C4ACFD]/22 to-transparent rounded-full blur-3xl animate-pulse-glow"

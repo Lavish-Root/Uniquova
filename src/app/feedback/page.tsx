@@ -3,16 +3,16 @@ import type { Metadata } from "next";
 import FeedbackClient from "@/components/FeedbackClient";
 
 export const metadata: Metadata = {
-  title: "Client Feedback & Verified Reviews | UNIQOVA",
+  title: "Client Feedback & Verified Reviews | UNIQUOVA",
   description:
-    "Submit your verified client review for UNIQOVA. Hear directly from founders and enterprise leaders scaling with our e-commerce, web, app, branding, and design teams.",
+    "Submit your verified client review for UNIQUOVA. Hear directly from founders and enterprise leaders scaling with our e-commerce, web, app, branding, and design teams.",
   alternates: {
     canonical: "/feedback",
   },
   openGraph: {
-    title: "Client Feedback & Verified Reviews — UNIQOVA",
+    title: "Client Feedback & Verified Reviews — UNIQUOVA",
     description:
-      "Submit verified client feedback and read how UNIQOVA powers growth for high-performance brands worldwide.",
+      "Submit verified client feedback and read how UNIQUOVA powers growth for high-performance brands worldwide.",
     url: "https://uniquova.com/feedback",
     siteName: "UNIQUOVA",
     locale: "en_IN",
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Client Feedback & Verified Reviews — UNIQOVA",
-    description: "Submit verified client reviews for UNIQOVA.",
+    title: "Client Feedback & Verified Reviews — UNIQUOVA",
+    description: "Submit verified client reviews for UNIQUOVA.",
   },
 };
 

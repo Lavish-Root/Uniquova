@@ -10,7 +10,7 @@ const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 export async function GET(request: Request) {
   try {
     let email = process.env.ADMIN_EMAIL || "lavishchouhan56@gmail.com";
-    let savedPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+    let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
 
     try {
       const data = await fs.readFile(CONFIG_FILE, "utf-8");
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       // fallback
     }
 
-    const savedPassword = currentConfig.password || process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+    const savedPassword = currentConfig.password || process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
 
     if (password !== savedPassword) {
       return NextResponse.json(

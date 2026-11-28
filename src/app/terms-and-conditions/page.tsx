@@ -7,7 +7,7 @@ import { getBreadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
-  description: "Terms and conditions governing professional digital agency engagements and website usage at UNIQOVA.",
+  description: "Terms and conditions governing professional digital agency engagements and website usage at UNIQUOVA.",
   alternates: {
     canonical: "/terms-and-conditions",
   },

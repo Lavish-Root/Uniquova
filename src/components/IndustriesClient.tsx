@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactCTA from "@/components/ContactCTA";
 import ContactModal from "@/components/ContactModal";
 import StatsCounter from "@/components/ui/stats-counter";
-import { INDUSTRIES_DATA } from "@/data/agencyData";
+import { INDUSTRIES_DATA, IndustryItem } from "@/data/agencyData";
+import initialIndustries from "@/data/industries.json";
 import {
   ShoppingBag,
   Cpu,
@@ -56,9 +57,49 @@ function renderAnimatedMetric(raw: string, delay = 0) {
 }
 
 export default function IndustriesClient() {
+  const [industries, setIndustries] = useState<IndustryItem[]>(() => {
+    const seed =
+      Array.isArray(initialIndustries) && initialIndustries.length > 0
+        ? (initialIndustries as IndustryItem[])
+        : INDUSTRIES_DATA;
+    return [...seed].sort((a, b) => (a.order || 0) - (b.order || 0));
+  });
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [selectedSector, setSelectedSector] = useState<string>("all");
   const [expandedWhy, setExpandedWhy] = useState<Record<string, boolean>>({});
+
+  const fetchLatestIndustries = useCallback(() => {
+    fetch(`/api/industries?t=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data?.industries;
+        if (Array.isArray(list)) {
+          const sorted = [...list].sort((a, b) => (a.order || 0) - (b.order || 0));
+          setIndustries(sorted);
+        }
+      })
+      .catch(() => {
+        // keep current fallback
+      });
+  }, []);
+
+  useEffect(() => {
+    fetchLatestIndustries();
+    const handleCustomUpdate = () => fetchLatestIndustries();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "uniquova_industries_sync") fetchLatestIndustries();
+    };
+    const handleFocus = () => fetchLatestIndustries();
+
+    window.addEventListener("industriesUpdated", handleCustomUpdate);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.removeEventListener("industriesUpdated", handleCustomUpdate);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [fetchLatestIndustries]);
 
   const toggleWhy = (id: string) => {
     setExpandedWhy((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -66,8 +107,8 @@ export default function IndustriesClient() {
 
   const filteredIndustries =
     selectedSector === "all"
-      ? INDUSTRIES_DATA
-      : INDUSTRIES_DATA.filter((ind) => ind.id === selectedSector);
+      ? industries
+      : industries.filter((ind) => ind.id === selectedSector);
 
   return (
     <main className="min-h-screen bg-white text-dark flex flex-col">
@@ -209,13 +250,13 @@ export default function IndustriesClient() {
                       : "bg-softBg text-dark-muted border border-border/60"
                   }`}
                 >
-                  6 Sectors
+                  {industries.length} Sectors
                 </span>
               </button>
 
-              {/* 2-Column Balanced Grid for 6 Specialized Sectors (3 rows x 2 columns) */}
+              {/* 2-Column Balanced Grid for Specialized Sectors */}
               <div className="grid grid-cols-2 gap-2 mt-2">
-                {INDUSTRIES_DATA.map((ind) => {
+                {industries.map((ind) => {
                   const Icon = iconMap[ind.icon as keyof typeof iconMap] || Rocket;
                   const isActive = selectedSector === ind.id;
 
@@ -257,7 +298,7 @@ export default function IndustriesClient() {
                 <span>All Sectors</span>
               </button>
 
-              {INDUSTRIES_DATA.map((ind) => {
+              {industries.map((ind) => {
                 const Icon = iconMap[ind.icon as keyof typeof iconMap] || Rocket;
                 const isActive = selectedSector === ind.id;
 

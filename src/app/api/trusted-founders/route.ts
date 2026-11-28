@@ -32,7 +32,7 @@ async function saveBase64Image(dataUri: string, folder: string, prefix: string):
 }
 
 async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
   try {
     const data = await fs.readFile(CONFIG_FILE, "utf-8");
     const config = JSON.parse(data);
@@ -116,6 +116,7 @@ export async function POST(request: Request) {
       companyCategory,
       logoType,
       customLogoUrl,
+      hideCompanyName,
       quote,
       founderName,
       founderRole,
@@ -127,9 +128,9 @@ export async function POST(request: Request) {
       workImages,
     } = body;
 
-    if (!companyName || !founderName || !quote) {
+    if (!founderName || !quote) {
       return NextResponse.json(
-        { success: false, message: "Company Name, Founder Name, and Quote are required." },
+        { success: false, message: "Founder Name and Quote are required." },
         { status: 400 }
       );
     }
@@ -175,10 +176,11 @@ export async function POST(request: Request) {
 
     const newStory: FounderStory = {
       id: newId,
-      companyName: companyName.trim(),
+      companyName: (companyName || "").trim(),
       companyCategory: (companyCategory || "AI Brand Transformation").trim(),
       logoType: logoType || "outset",
       customLogoUrl: savedCustomLogo,
+      hideCompanyName: !!hideCompanyName,
       quote: quote.trim(),
       founderName: founderName.trim(),
       founderRole: (founderRole || "Founder & CEO").trim(),
@@ -299,6 +301,7 @@ export async function PUT(request: Request) {
       companyCategory: body.companyCategory !== undefined ? body.companyCategory.trim() : existing.companyCategory,
       logoType: body.logoType !== undefined ? body.logoType : existing.logoType,
       customLogoUrl: savedCustomLogo,
+      hideCompanyName: body.hideCompanyName !== undefined ? !!body.hideCompanyName : existing.hideCompanyName,
       quote: body.quote !== undefined ? body.quote.trim() : existing.quote,
       founderName: body.founderName !== undefined ? body.founderName.trim() : existing.founderName,
       founderRole: body.founderRole !== undefined ? body.founderRole.trim() : existing.founderRole,

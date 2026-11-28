@@ -1,6 +1,6 @@
-# UNIQOVA SEO Deployment & Go-Live Checklist
+# UNIQUOVA SEO Deployment & Go-Live Checklist
 
-This checklist contains all actionable, step-by-step instructions for launching, verifying, and monitoring the SEO implementation for **UNIQOVA** (`https://uniquova.com`).
+This checklist contains all actionable, step-by-step instructions for launching, verifying, and monitoring the SEO implementation for **UNIQUOVA** (`https://uniquova.com`).
 
 ---
 

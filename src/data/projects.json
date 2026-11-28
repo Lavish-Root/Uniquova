@@ -1,5 +1,52 @@
 [
   {
+    "id": "proj_1795882484194_j1dnh",
+    "title": "Verastra — AI-Powered Cybersecurity & Threat Intelligence Platform",
+    "serviceCategory": "Mobile App Development",
+    "client": "Verastra",
+    "description": "In a world of growing digital threats, we envisioned a smarter way to protect what matters. That vision became Verastra — a cybersecurity platform concept built around AI-powered verification, intelligent threat monitoring, and proactive protection.\n\nFrom its bold corporate website to its intuitive security dashboard, every detail was designed to turn complex security concepts into a seamless digital experience.\n\nMore than a platform concept, Verastra reflects one belief: protection should begin before the threat arrives.\n\nVerify. Protect. Prevent.",
+    "vercelUrl": "",
+    "githubUrl": "",
+    "mediaType": "image",
+    "mediaUrl": "/images/portfolio/media_1795882567274_ebb62.jpg",
+    "technologies": [],
+    "impact": "AI-Powered Security & Threat Monitoring",
+    "metrics": [
+      {
+        "label": "Lighthouse Score",
+        "value": "99/100"
+      },
+      {
+        "label": "Page Transition",
+        "value": "0.6s"
+      },
+      {
+        "label": "Conversion Rate",
+        "value": "+3.8%"
+      }
+    ],
+    "featured": true,
+    "gallery": [
+      "/images/portfolio/deliverable_01_1795882483909_4gfxq.jpg",
+      "/images/portfolio/deliverable_02_1795882483910_e97va.jpg",
+      "/images/portfolio/deliverable_03_1795882483910_0kb8s.jpg",
+      "/images/portfolio/deliverable_04_1795882483911_rhztt.jpg",
+      "/images/portfolio/deliverable_05_1795882483911_xqane.jpg",
+      "/images/portfolio/deliverable_06_1795882483911_4zi9l.jpg",
+      "/images/portfolio/deliverable_07_1795882483912_2wyns.jpg",
+      "/images/portfolio/deliverable_09_1795882483914_3yhni.jpg",
+      "/images/portfolio/deliverable_10_1795882483914_5b63u.jpg",
+      "/images/portfolio/deliverable_11_1795882483915_bina6.jpg",
+      "/images/portfolio/deliverable_12_1795882483915_qc9r9.jpg",
+      "/images/portfolio/deliverable_13_1795882483915_8c8a0.jpg",
+      "/images/portfolio/deliverable_14_1795882483916_nfpda.jpg",
+      "/images/portfolio/deliverable_15_1795882483916_aqlsv.jpg",
+      "/images/portfolio/deliverable_16_1795882483917_howui.jpg",
+      "/images/portfolio/deliverable_17_1795882483917_u4u5i.jpg"
+    ],
+    "createdAt": "2026-11-28T16:14:44.194Z"
+  },
+  {
     "id": "proj_webdev_1",
     "title": "Syaahi — A Privacy-First Document Workspace",
     "serviceCategory": "Mobile App Development",

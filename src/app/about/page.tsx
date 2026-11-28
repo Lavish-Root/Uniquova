@@ -7,14 +7,14 @@ import { getOrganizationSchema, getBreadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "About Us — Leadership Team, Vision & Culture",
   description:
-    "Discover UNIQOVA's mission, leadership team, and engineering culture. We empower growing brands with world-class digital, e-commerce, and creative solutions.",
+    "Discover UNIQUOVA's mission, leadership team, and engineering culture. We empower growing brands with world-class digital, e-commerce, and creative solutions.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About UNIQOVA — Full-Service Digital Agency Team & Mission",
+    title: "About UNIQUOVA — Full-Service Digital Agency Team & Mission",
     description:
-      "Meet the founders, engineers, and e-commerce strategists behind UNIQOVA. We turn ambitious visions into dominant digital products.",
+      "Meet the founders, engineers, and e-commerce strategists behind UNIQUOVA. We turn ambitious visions into dominant digital products.",
     url: "https://uniquova.com/about",
     siteName: "UNIQUOVA",
     locale: "en_IN",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About UNIQOVA — Digital Agency Leadership & Culture",
+    title: "About UNIQUOVA — Digital Agency Leadership & Culture",
     description: "Discover our story, leadership team, and vision for full-service digital excellence.",
     images: ["/images/about_hero_bg.jpg?v=1"],
   },

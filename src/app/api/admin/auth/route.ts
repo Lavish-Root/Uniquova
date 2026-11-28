@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     }
 
     const configPath = path.join(process.cwd(), "src", "data", "adminConfig.json");
-    let currentPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+    let currentPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
 
     try {
       const data = await fs.readFile(configPath, "utf-8");

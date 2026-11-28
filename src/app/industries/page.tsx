@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: "/industries",
   },
   openGraph: {
-    title: "Industries We Serve — UNIQOVA | Sector Expertise",
+    title: "Industries We Serve — UNIQUOVA | Sector Expertise",
     description: "Industry-aligned digital growth frameworks for retail marketplaces, software platforms, and high-growth brands.",
     url: "https://uniquova.com/industries",
     siteName: "UNIQUOVA",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Industries We Serve — UNIQOVA",
+    title: "Industries We Serve — UNIQUOVA",
     description: "Tailored digital solutions for E-commerce, SaaS, Healthcare, and Startups.",
     images: ["/images/industries_hero_bg.jpg?v=4"],
   },

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { INDUSTRIES_DATA, IndustryItem } from "@/data/agencyData";
 import ScrollHeading from "@/components/ScrollHeading";
+import initialIndustries from "@/data/industries.json";
 
 function IndustryCard({
   industry,
@@ -45,8 +46,58 @@ function IndustryCard({
 }
 
 export default function IndustriesSection() {
+  const [industries, setIndustries] = useState<IndustryItem[]>(() => {
+    const seed =
+      Array.isArray(initialIndustries) && initialIndustries.length > 0
+        ? (initialIndustries as IndustryItem[])
+        : INDUSTRIES_DATA;
+    return [...seed].sort((a, b) => (a.order || 0) - (b.order || 0));
+  });
   const [isPaused, setIsPaused] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+
+  const fetchLatestIndustries = useCallback(() => {
+    fetch(`/api/industries?t=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data?.industries;
+        if (Array.isArray(list)) {
+          const sorted = [...list].sort((a, b) => (a.order || 0) - (b.order || 0));
+          setIndustries(sorted);
+          try {
+            sessionStorage.setItem("uniquova_industries_cache", JSON.stringify(sorted));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // keep current fallback
+      });
+  }, []);
+
+  // Fetch latest CMS industries and sync on updates/focus
+  useEffect(() => {
+    fetchLatestIndustries();
+
+    const handleCustomUpdate = () => fetchLatestIndustries();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "uniquova_industries_sync") {
+        fetchLatestIndustries();
+      }
+    };
+    const handleFocus = () => fetchLatestIndustries();
+
+    window.addEventListener("industriesUpdated", handleCustomUpdate);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("industriesUpdated", handleCustomUpdate);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [fetchLatestIndustries]);
 
   // Resume animation when user scrolls down or moves cursor away
   useEffect(() => {
@@ -109,7 +160,7 @@ export default function IndustriesSection() {
               className="flex gap-6 sm:gap-8 pr-6 sm:pr-8"
               aria-hidden={setIndex > 0 ? "true" : undefined}
             >
-              {INDUSTRIES_DATA.map((ind) => (
+              {industries.map((ind) => (
                 <IndustryCard
                   key={`${setIndex}-${ind.id}`}
                   industry={ind}

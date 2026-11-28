@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -419,7 +420,7 @@ export default function AdminClient() {
     domain: "",
     tagline: "",
     image: "",
-    domainLink: "/services/ecommerce",
+    domainLink: "/our-work",
     order: 1,
   });
 
@@ -458,6 +459,7 @@ export default function AdminClient() {
     companyCategory: string;
     logoType: "megahr" | "913" | "ruuster" | "euroteam" | "needle" | "outset" | "custom";
     customLogoUrl: string;
+    hideCompanyName: boolean;
     quote: string;
     founderName: string;
     founderRole: string;
@@ -473,6 +475,7 @@ export default function AdminClient() {
     companyCategory: "AI Brand Transformation",
     logoType: "outset",
     customLogoUrl: "",
+    hideCompanyName: false,
     quote: "",
     founderName: "",
     founderRole: "Founder & CEO",
@@ -591,7 +594,7 @@ export default function AdminClient() {
         fetchIndustries();
         fetchCompanyInfo();
         fetchAdminEmail(loginInput);
-        showToast("success", "Welcome to UNIQOVA Operations Gateway");
+        showToast("success", "Welcome to UNIQUOVA Operations Gateway");
       } else {
         setLoginError(data.message || "Invalid password. Access denied.");
       }
@@ -1031,10 +1034,10 @@ export default function AdminClient() {
         window.dispatchEvent(new CustomEvent("testimonialDeleted", { detail: { id } }));
         // Clean up local storage
         try {
-          const local = JSON.parse(localStorage.getItem("uniqova_user_testimonials") || "[]");
+          const local = JSON.parse(localStorage.getItem("uniquova_user_testimonials") || "[]");
           if (Array.isArray(local)) {
             const updated = local.filter((t: TestimonialItem) => t.id !== id);
-            localStorage.setItem("uniqova_user_testimonials", JSON.stringify(updated));
+            localStorage.setItem("uniquova_user_testimonials", JSON.stringify(updated));
           }
         } catch {
           // ignore
@@ -1562,7 +1565,7 @@ export default function AdminClient() {
         fetchSelectedWorks();
         try { sessionStorage.removeItem("uniquova_selected_work_cache"); } catch { }
         window.dispatchEvent(new Event("selectedWorkUpdated"));
-        try { localStorage.setItem("uniqova_selected_work_sync", Date.now().toString()); } catch { }
+        try { localStorage.setItem("uniquova_selected_work_sync", Date.now().toString()); } catch { }
       } else {
         showToast("error", data.message || "Failed to save showcase slide.");
       }
@@ -1589,7 +1592,7 @@ export default function AdminClient() {
         fetchSelectedWorks();
         try { sessionStorage.removeItem("uniquova_selected_work_cache"); } catch { }
         window.dispatchEvent(new Event("selectedWorkUpdated"));
-        try { localStorage.setItem("uniqova_selected_work_sync", Date.now().toString()); } catch { }
+        try { localStorage.setItem("uniquova_selected_work_sync", Date.now().toString()); } catch { }
       } else {
         showToast("error", data.message || "Failed to delete showcase slide.");
       }
@@ -1625,7 +1628,7 @@ export default function AdminClient() {
       } else {
         try { sessionStorage.removeItem("uniquova_selected_work_cache"); } catch { }
         window.dispatchEvent(new Event("selectedWorkUpdated"));
-        try { localStorage.setItem("uniqova_selected_work_sync", Date.now().toString()); } catch { }
+        try { localStorage.setItem("uniquova_selected_work_sync", Date.now().toString()); } catch { }
       }
     } catch {
       showToast("error", "Network error reordering showcases");
@@ -1662,6 +1665,7 @@ export default function AdminClient() {
       companyCategory: "AI Brand Transformation",
       logoType: "custom",
       customLogoUrl: "",
+      hideCompanyName: false,
       quote: "",
       founderName: "",
       founderRole: "Founder & CEO",
@@ -1712,10 +1716,11 @@ export default function AdminClient() {
 
   const openEditFounderModal = (story: FounderStory) => {
     setFounderFormData({
-      companyName: story.companyName,
+      companyName: story.companyName || "",
       companyCategory: story.companyCategory || "AI Brand Transformation",
       logoType: story.logoType || "custom",
       customLogoUrl: story.customLogoUrl || "",
+      hideCompanyName: !!story.hideCompanyName,
       quote: story.quote,
       founderName: story.founderName,
       founderRole: story.founderRole,
@@ -1949,11 +1954,10 @@ export default function AdminClient() {
   const handleSaveFounder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
-      !founderFormData.companyName.trim() ||
       !founderFormData.founderName.trim() ||
       !founderFormData.quote.trim()
     ) {
-      showToast("error", "Company Name, Founder Name, and Testimonial Quote are required.");
+      showToast("error", "Founder Name and Testimonial Quote are required.");
       return;
     }
 
@@ -1968,6 +1972,7 @@ export default function AdminClient() {
       companyCategory: founderFormData.companyCategory.trim() || "AI Brand Transformation",
       logoType: founderFormData.logoType,
       customLogoUrl: founderFormData.customLogoUrl.trim() || undefined,
+      hideCompanyName: !!founderFormData.hideCompanyName,
       quote: founderFormData.quote.trim(),
       founderName: founderFormData.founderName.trim(),
       founderRole: founderFormData.founderRole.trim() || "Founder & CEO",
@@ -2362,7 +2367,7 @@ export default function AdminClient() {
       domain: "Website Development",
       tagline: "High-Performance Next.js Architecture",
       image: "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_480.webp",
-      domainLink: "/services/web-development",
+      domainLink: "/our-work",
       order: nextOrder,
     });
     setEditingFeaturedId(null);
@@ -2868,7 +2873,7 @@ export default function AdminClient() {
 
     if (cleanPhone.length >= 7) {
       const msg = encodeURIComponent(
-        `Hello ${clientName}, this is UNIQOVA Operations${serviceName}. We reviewed your inquiry and would love to discuss next steps. When is a good time to connect?`
+        `Hello ${clientName}, this is UNIQUOVA Operations${serviceName}. We reviewed your inquiry and would love to discuss next steps. When is a good time to connect?`
       );
       window.open(`https://wa.me/${cleanPhone}?text=${msg}`, "_blank");
     } else {
@@ -3312,8 +3317,8 @@ export default function AdminClient() {
         {toast && (
           <div
             className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl border backdrop-blur-xl transition-all animate-in fade-in slide-in-from-top-4 ${toast.type === "success"
-                ? "bg-emerald-50 border-emerald-200 text-emerald-800 shadow-emerald-100"
-                : "bg-rose-50 border-rose-200 text-rose-800 shadow-rose-100"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800 shadow-emerald-100"
+              : "bg-rose-50 border-rose-200 text-rose-800 shadow-rose-100"
               }`}
           >
             {toast.type === "success" ? (
@@ -3337,7 +3342,7 @@ export default function AdminClient() {
               <span>Internal CMS Gateway</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-dark tracking-tight">
-              UNIQ<span className="text-primary">OVA</span> CMS
+              UNIQU<span className="text-primary">OVA</span> CMS
             </h1>
             <p className="text-xs sm:text-sm text-dark-muted mt-1">
               Gateway for managing portfolio projects, live Vercel deployments &amp; client reviews.
@@ -3412,7 +3417,7 @@ export default function AdminClient() {
               href="/"
               className="text-xs text-dark-muted hover:text-primary transition-colors inline-flex items-center gap-1"
             >
-              ← Back to UNIQOVA Homepage
+              ← Back to UNIQUOVA Homepage
             </Link>
           </div>
         </div>
@@ -3454,8 +3459,8 @@ export default function AdminClient() {
       {toast && (
         <div
           className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl border backdrop-blur-xl transition-all animate-in fade-in slide-in-from-top-4 ${toast.type === "success"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800 shadow-emerald-100"
-              : "bg-rose-50 border-rose-200 text-rose-800 shadow-rose-100"
+            ? "bg-emerald-50 border-emerald-200 text-emerald-800 shadow-emerald-100"
+            : "bg-rose-50 border-rose-200 text-rose-800 shadow-rose-100"
             }`}
         >
           {toast.type === "success" ? (
@@ -3503,15 +3508,15 @@ export default function AdminClient() {
                 <button
                   onClick={() => setCurrentTab("projects")}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "projects"
-                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                      : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                     }`}
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className={`p-2 rounded-xl transition-colors ${currentTab === "projects"
-                          ? "bg-white/20 text-white"
-                          : "bg-primary-light text-primary"
+                        ? "bg-white/20 text-white"
+                        : "bg-primary-light text-primary"
                         }`}
                     >
                       <FolderKanban className="w-4 h-4" />
@@ -3521,8 +3526,8 @@ export default function AdminClient() {
                   <div className="flex items-center gap-2">
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "projects"
-                          ? "bg-white/25 text-white"
-                          : "bg-primary-light text-primary"
+                        ? "bg-white/25 text-white"
+                        : "bg-primary-light text-primary"
                         }`}
                     >
                       {projects.length}
@@ -3537,8 +3542,8 @@ export default function AdminClient() {
                 {/* Sub-menu for Portfolio Categories - reveals on hover */}
                 <div
                   className={`ml-4 pl-3.5 border-l-2 border-primary/25 space-y-1 transition-all duration-300 ease-in-out origin-top overflow-hidden ${isProjectsMenuHovered
-                      ? "max-h-96 opacity-100 my-2 scale-y-100 visible"
-                      : "max-h-0 opacity-0 my-0 scale-y-95 invisible pointer-events-none"
+                    ? "max-h-96 opacity-100 my-2 scale-y-100 visible"
+                    : "max-h-0 opacity-0 my-0 scale-y-95 invisible pointer-events-none"
                     }`}
                 >
                   <button
@@ -3547,8 +3552,8 @@ export default function AdminClient() {
                       setSelectedCategory("All");
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${currentTab === "projects" && selectedCategory === "All"
-                        ? "bg-primary-light text-primary font-black shadow-2xs"
-                        : "text-dark-muted hover:text-dark hover:bg-softBg"
+                      ? "bg-primary-light text-primary font-black shadow-2xs"
+                      : "text-dark-muted hover:text-dark hover:bg-softBg"
                       }`}
                   >
                     <div className="flex items-center gap-2 truncate">
@@ -3570,8 +3575,8 @@ export default function AdminClient() {
                           setSelectedCategory(cat);
                         }}
                         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${isCatSelected
-                            ? "bg-primary-light text-primary font-black shadow-2xs"
-                            : "text-dark-muted hover:text-dark hover:bg-softBg"
+                          ? "bg-primary-light text-primary font-black shadow-2xs"
+                          : "text-dark-muted hover:text-dark hover:bg-softBg"
                           }`}
                       >
                         <div className="flex items-center gap-2 truncate">
@@ -3592,15 +3597,15 @@ export default function AdminClient() {
                   if (reviews.length === 0) fetchReviews();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "reviews"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "reviews"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <MessageSquare className="w-4 h-4" />
@@ -3609,8 +3614,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "reviews"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {reviews.length}
@@ -3624,15 +3629,15 @@ export default function AdminClient() {
                   fetchQueries();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "queries"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "queries"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Inbox className="w-4 h-4" />
@@ -3650,8 +3655,8 @@ export default function AdminClient() {
                   )}
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "queries"
-                        ? "bg-white/25 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/25 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     {queries.length}
@@ -3666,15 +3671,15 @@ export default function AdminClient() {
                   if (brands.length === 0) fetchBrands();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "brands"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "brands"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Award className="w-4 h-4" />
@@ -3683,8 +3688,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "brands"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {brands.length}
@@ -3698,15 +3703,15 @@ export default function AdminClient() {
                   if (capabilities.length === 0) fetchCapabilities();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "capabilities"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "capabilities"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Sparkles className="w-4 h-4" />
@@ -3715,8 +3720,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "capabilities"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {capabilities.length}
@@ -3730,15 +3735,15 @@ export default function AdminClient() {
                   if (selectedWorks.length === 0) fetchSelectedWorks();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "selected-work"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "selected-work"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Layers className="w-4 h-4" />
@@ -3747,8 +3752,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "selected-work"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {selectedWorks.length}
@@ -3762,15 +3767,15 @@ export default function AdminClient() {
                   if (founders.length === 0) fetchFounders();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "trusted-founders"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "trusted-founders"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Users className="w-4 h-4" />
@@ -3779,8 +3784,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "trusted-founders"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {founders.length}
@@ -3794,15 +3799,15 @@ export default function AdminClient() {
                   if (coreServices.length === 0) fetchCoreServices();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "core-services"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "core-services"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Layers className="w-4 h-4" />
@@ -3811,8 +3816,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "core-services"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {coreServices.length}
@@ -3826,15 +3831,15 @@ export default function AdminClient() {
                   if (featuredWorks.length === 0) fetchFeaturedWorks();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "featured-work"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "featured-work"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Sparkles className="w-4 h-4" />
@@ -3843,8 +3848,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "featured-work"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {featuredWorks.length}
@@ -3858,15 +3863,15 @@ export default function AdminClient() {
                   if (industriesList.length === 0) fetchIndustries();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "industries"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "industries"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Building2 className="w-4 h-4" />
@@ -3875,8 +3880,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black ${currentTab === "industries"
-                      ? "bg-white/25 text-white"
-                      : "bg-primary-light text-primary"
+                    ? "bg-white/25 text-white"
+                    : "bg-primary-light text-primary"
                     }`}
                 >
                   {industriesList.length}
@@ -3890,15 +3895,15 @@ export default function AdminClient() {
                   fetchCompanyInfo();
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "company"
-                    ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
-                    : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
+                  ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm scale-[1.02]"
+                  : "text-dark-muted hover:text-dark hover:bg-softBg border border-transparent hover:border-border"
                   }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`p-2 rounded-xl transition-colors ${currentTab === "company"
-                        ? "bg-white/20 text-white"
-                        : "bg-primary-light text-primary"
+                      ? "bg-white/20 text-white"
+                      : "bg-primary-light text-primary"
                       }`}
                   >
                     <Building2 className="w-4 h-4" />
@@ -3907,8 +3912,8 @@ export default function AdminClient() {
                 </div>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${currentTab === "company"
-                      ? "bg-white/25 text-white"
-                      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    ? "bg-white/25 text-white"
+                    : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                     }`}
                 >
                   Live
@@ -4039,8 +4044,8 @@ export default function AdminClient() {
                         setCurrentTab("projects");
                       }}
                       className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "projects"
-                          ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                          : "text-dark-muted hover:bg-softBg border border-transparent"
+                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                        : "text-dark-muted hover:bg-softBg border border-transparent"
                         }`}
                     >
                       <div className="flex items-center gap-3">
@@ -4060,8 +4065,8 @@ export default function AdminClient() {
                             setIsSidebarOpen(false);
                           }}
                           className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${selectedCategory === "All"
-                              ? "bg-primary-light text-primary font-black"
-                              : "text-dark-muted hover:text-dark hover:bg-softBg"
+                            ? "bg-primary-light text-primary font-black"
+                            : "text-dark-muted hover:text-dark hover:bg-softBg"
                             }`}
                         >
                           <span className="truncate">All Categories</span>
@@ -4077,8 +4082,8 @@ export default function AdminClient() {
                                 setIsSidebarOpen(false);
                               }}
                               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${selectedCategory === cat
-                                  ? "bg-primary-light text-primary font-black"
-                                  : "text-dark-muted hover:text-dark hover:bg-softBg"
+                                ? "bg-primary-light text-primary font-black"
+                                : "text-dark-muted hover:text-dark hover:bg-softBg"
                                 }`}
                             >
                               <span className="truncate">{cat}</span>
@@ -4097,8 +4102,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "reviews"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4117,8 +4122,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "queries"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4144,8 +4149,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "brands"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4164,8 +4169,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "capabilities"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4185,8 +4190,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "selected-work"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4206,8 +4211,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "trusted-founders"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4227,8 +4232,8 @@ export default function AdminClient() {
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${currentTab === "company"
-                        ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
-                        : "text-dark-muted hover:bg-softBg border border-transparent"
+                      ? "bg-gradient-to-r from-primary to-primary-dark text-white shadow-glow-sm"
+                      : "text-dark-muted hover:bg-softBg border border-transparent"
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -4559,28 +4564,28 @@ export default function AdminClient() {
             >
               <RefreshCw
                 className={`w-4 h-4 ${(currentTab === "projects"
-                    ? isLoadingProjects
-                    : currentTab === "reviews"
-                      ? isLoadingReviews
-                      : currentTab === "queries"
-                        ? isLoadingQueries
-                        : currentTab === "brands"
-                          ? isLoadingBrands
-                          : currentTab === "capabilities"
-                            ? isLoadingCapabilities
-                            : currentTab === "selected-work"
-                              ? isLoadingSelectedWorks
-                              : currentTab === "trusted-founders"
-                                ? isLoadingFounders
-                                : currentTab === "core-services"
-                                  ? isLoadingCoreServices
-                                  : currentTab === "featured-work"
-                                    ? isLoadingFeaturedWorks
-                                    : currentTab === "industries"
-                                      ? isLoadingIndustries
-                                      : isLoadingCompanyInfo)
-                    ? "animate-spin text-primary"
-                    : ""
+                  ? isLoadingProjects
+                  : currentTab === "reviews"
+                    ? isLoadingReviews
+                    : currentTab === "queries"
+                      ? isLoadingQueries
+                      : currentTab === "brands"
+                        ? isLoadingBrands
+                        : currentTab === "capabilities"
+                          ? isLoadingCapabilities
+                          : currentTab === "selected-work"
+                            ? isLoadingSelectedWorks
+                            : currentTab === "trusted-founders"
+                              ? isLoadingFounders
+                              : currentTab === "core-services"
+                                ? isLoadingCoreServices
+                                : currentTab === "featured-work"
+                                  ? isLoadingFeaturedWorks
+                                  : currentTab === "industries"
+                                    ? isLoadingIndustries
+                                    : isLoadingCompanyInfo)
+                  ? "animate-spin text-primary"
+                  : ""
                   }`}
               />
             </button>
@@ -4731,8 +4736,8 @@ export default function AdminClient() {
                 <button
                   onClick={() => setSelectedCategory("All")}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${selectedCategory === "All"
-                      ? "bg-white border-primary shadow-glow-sm ring-2 ring-primary/20"
-                      : "bg-white border-border hover:border-primary/40 hover:shadow-card-hover"
+                    ? "bg-white border-primary shadow-glow-sm ring-2 ring-primary/20"
+                    : "bg-white border-border hover:border-primary/40 hover:shadow-card-hover"
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -4749,8 +4754,8 @@ export default function AdminClient() {
                 <button
                   onClick={() => setSelectedCategory("Web Development")}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${selectedCategory === "Web Development"
-                      ? "bg-white border-blue-500 shadow-glow-sm ring-2 ring-blue-500/20"
-                      : "bg-white border-border hover:border-blue-400/50 hover:shadow-card-hover"
+                    ? "bg-white border-blue-500 shadow-glow-sm ring-2 ring-blue-500/20"
+                    : "bg-white border-border hover:border-blue-400/50 hover:shadow-card-hover"
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -4767,8 +4772,8 @@ export default function AdminClient() {
                 <button
                   onClick={() => setSelectedCategory("Mobile App Development")}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${selectedCategory === "Mobile App Development"
-                      ? "bg-white border-violet-500 shadow-glow-sm ring-2 ring-violet-500/20"
-                      : "bg-white border-border hover:border-violet-400/50 hover:shadow-card-hover"
+                    ? "bg-white border-violet-500 shadow-glow-sm ring-2 ring-violet-500/20"
+                    : "bg-white border-border hover:border-violet-400/50 hover:shadow-card-hover"
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -4785,8 +4790,8 @@ export default function AdminClient() {
                 <button
                   onClick={() => setSelectedCategory("E-commerce Solutions")}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${selectedCategory === "E-commerce Solutions"
-                      ? "bg-white border-emerald-500 shadow-glow-sm ring-2 ring-emerald-500/20"
-                      : "bg-white border-border hover:border-emerald-400/50 hover:shadow-card-hover"
+                    ? "bg-white border-emerald-500 shadow-glow-sm ring-2 ring-emerald-500/20"
+                    : "bg-white border-border hover:border-emerald-400/50 hover:shadow-card-hover"
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -4803,8 +4808,8 @@ export default function AdminClient() {
                 <button
                   onClick={() => setSelectedCategory("Graphic Designing")}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${selectedCategory === "Graphic Designing"
-                      ? "bg-white border-rose-500 shadow-glow-sm ring-2 ring-rose-500/20"
-                      : "bg-white border-border hover:border-rose-400/50 hover:shadow-card-hover"
+                    ? "bg-white border-rose-500 shadow-glow-sm ring-2 ring-rose-500/20"
+                    : "bg-white border-border hover:border-rose-400/50 hover:shadow-card-hover"
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -4821,8 +4826,8 @@ export default function AdminClient() {
                 <button
                   onClick={() => setSelectedCategory("Branding")}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${selectedCategory === "Branding"
-                      ? "bg-white border-amber-500 shadow-glow-sm ring-2 ring-amber-500/20"
-                      : "bg-white border-border hover:border-amber-400/50 hover:shadow-card-hover"
+                    ? "bg-white border-amber-500 shadow-glow-sm ring-2 ring-amber-500/20"
+                    : "bg-white border-border hover:border-amber-400/50 hover:shadow-card-hover"
                     }`}
                 >
                   <div className="flex items-center justify-between">
@@ -5097,8 +5102,8 @@ export default function AdminClient() {
                         key={cat}
                         onClick={() => setSelectedReviewCategory(cat)}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${selectedReviewCategory === cat
-                            ? "bg-primary text-white shadow-glow-sm"
-                            : "bg-white text-dark-muted hover:text-primary hover:bg-primary-light/50 border border-border shadow-xs"
+                          ? "bg-primary text-white shadow-glow-sm"
+                          : "bg-white text-dark-muted hover:text-primary hover:bg-primary-light/50 border border-border shadow-xs"
                           }`}
                       >
                         {cat}
@@ -5142,8 +5147,8 @@ export default function AdminClient() {
                       key={item.val}
                       onClick={() => setSelectedRatingFilter(item.val)}
                       className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${selectedRatingFilter === item.val
-                          ? "bg-amber-400 text-dark font-bold shadow-xs"
-                          : "bg-white text-dark-muted hover:text-dark hover:bg-primary-light/50 border border-border shadow-xs"
+                        ? "bg-amber-400 text-dark font-bold shadow-xs"
+                        : "bg-white text-dark-muted hover:text-dark hover:bg-primary-light/50 border border-border shadow-xs"
                         }`}
                     >
                       {item.label}
@@ -5224,8 +5229,8 @@ export default function AdminClient() {
                               <Star
                                 key={i}
                                 className={`w-3.5 h-3.5 ${i < (review.rating || 5)
-                                    ? "fill-amber-400 text-amber-400"
-                                    : "text-gray-200"
+                                  ? "fill-amber-400 text-amber-400"
+                                  : "text-gray-200"
                                   }`}
                               />
                             ))}
@@ -5418,8 +5423,8 @@ export default function AdminClient() {
                       key={pill.key}
                       onClick={() => setSelectedStatusFilter(pill.key)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${selectedStatusFilter === pill.key
-                          ? "bg-dark text-white border-dark shadow-xs"
-                          : "bg-white text-dark-muted border-border hover:bg-softBg hover:text-dark"
+                        ? "bg-dark text-white border-dark shadow-xs"
+                        : "bg-white text-dark-muted border-border hover:bg-softBg hover:text-dark"
                         }`}
                     >
                       <span>{pill.label}</span>
@@ -5553,7 +5558,7 @@ export default function AdminClient() {
                               {/* Email with copy */}
                               <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-softBg border border-border/80">
                                 <a
-                                  href={`mailto:${query.email}?subject=UNIQOVA%20Inquiry%20Follow-up%20%7C%20${query.id}`}
+                                  href={`mailto:${query.email}?subject=UNIQUOVA%20Inquiry%20Follow-up%20%7C%20${query.id}`}
                                   className="font-semibold text-primary hover:underline truncate flex items-center gap-1.5"
                                   title="Send email"
                                 >
@@ -5689,7 +5694,7 @@ export default function AdminClient() {
 
                             {/* Email Client */}
                             <a
-                              href={`mailto:${query.email}?subject=UNIQOVA%20Inquiry%20Follow-up%20%7C%20${query.id}`}
+                              href={`mailto:${query.email}?subject=UNIQUOVA%20Inquiry%20Follow-up%20%7C%20${query.id}`}
                               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-all cursor-pointer"
                             >
                               <Mail className="w-3.5 h-3.5" />
@@ -5936,8 +5941,8 @@ export default function AdminClient() {
                           <button
                             onClick={() => handleToggleBrandActive(brand)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${brand.active
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                                : "bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                              : "bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200"
                               }`}
                             title={brand.active ? "Click to hide from marquee" : "Click to activate in marquee"}
                           >
@@ -6185,8 +6190,8 @@ export default function AdminClient() {
                     <button
                       onClick={() => setSelectedTrackFilter("all")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${selectedTrackFilter === "all"
-                          ? "bg-white text-primary shadow-xs"
-                          : "text-dark-muted hover:text-dark"
+                        ? "bg-white text-primary shadow-xs"
+                        : "text-dark-muted hover:text-dark"
                         }`}
                     >
                       All Tracks ({capabilities.length})
@@ -6194,8 +6199,8 @@ export default function AdminClient() {
                     <button
                       onClick={() => setSelectedTrackFilter(1)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${selectedTrackFilter === 1
-                          ? "bg-white text-primary shadow-xs"
-                          : "text-dark-muted hover:text-dark"
+                        ? "bg-white text-primary shadow-xs"
+                        : "text-dark-muted hover:text-dark"
                         }`}
                     >
                       Track 1 ({capabilities.filter((c) => c.track === 1).length})
@@ -6203,8 +6208,8 @@ export default function AdminClient() {
                     <button
                       onClick={() => setSelectedTrackFilter(2)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${selectedTrackFilter === 2
-                          ? "bg-white text-primary shadow-xs"
-                          : "text-dark-muted hover:text-dark"
+                        ? "bg-white text-primary shadow-xs"
+                        : "text-dark-muted hover:text-dark"
                         }`}
                     >
                       Track 2 ({capabilities.filter((c) => c.track === 2).length})
@@ -6228,8 +6233,8 @@ export default function AdminClient() {
                         key={cat}
                         onClick={() => setSelectedCapabilityCategory(cat)}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${isSelected
-                            ? "bg-primary text-white border-primary shadow-glow-sm"
-                            : "bg-white border-border text-dark-muted hover:text-dark hover:border-primary/30"
+                          ? "bg-primary text-white border-primary shadow-glow-sm"
+                          : "bg-white border-border text-dark-muted hover:text-dark hover:border-primary/30"
                           }`}
                       >
                         <span>{cat}</span>
@@ -6292,8 +6297,8 @@ export default function AdminClient() {
                         <div className="flex items-center justify-between gap-2 mb-4">
                           <span
                             className={`px-2.5 py-1 rounded-xl text-[11px] font-black font-mono border ${cap.track === 1
-                                ? "bg-primary-light text-primary border-primary/20"
-                                : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                              ? "bg-primary-light text-primary border-primary/20"
+                              : "bg-indigo-50 text-indigo-700 border-indigo-200"
                               }`}
                           >
                             Track {cap.track} • #{cap.order}
@@ -6302,8 +6307,8 @@ export default function AdminClient() {
                           <button
                             onClick={() => handleToggleCapabilityActive(cap)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${cap.active
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                                : "bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                              : "bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200"
                               }`}
                             title={cap.active ? "Click to hide from marquee" : "Click to activate in marquee"}
                           >
@@ -6388,7 +6393,7 @@ export default function AdminClient() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm("Reset all contact and brand fields to default UNIQOVA values?")) {
+                      if (window.confirm("Reset all contact and brand fields to default UNIQUOVA values?")) {
                         setCompanyInfo(DEFAULT_COMPANY_INFO);
                         showToast("success", "Reset form to default company settings. Click Save to persist.");
                       }
@@ -6585,7 +6590,7 @@ export default function AdminClient() {
                             Default Greeting Message
                           </span>
                           <p className="text-[11px] text-emerald-200/80 italic line-clamp-2">
-                            &ldquo;{companyInfo.whatsappMessage || "Hi UNIQOVA Team! I'm interested in discussing a new digital project."}&rdquo;
+                            &ldquo;{companyInfo.whatsappMessage || "Hi UNIQUOVA Team! I'm interested in discussing a new digital project."}&rdquo;
                           </p>
                         </div>
                       </div>
@@ -6872,7 +6877,7 @@ export default function AdminClient() {
                         onChange={(e) =>
                           setCompanyInfo({ ...companyInfo, whatsappMessage: e.target.value })
                         }
-                        placeholder="Hi UNIQOVA Team! I'm interested in discussing a project."
+                        placeholder="Hi UNIQUOVA Team! I'm interested in discussing a project."
                         className="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
                       />
                       <span className="text-[11px] text-dark-muted mt-1 block">
@@ -7038,7 +7043,7 @@ export default function AdminClient() {
                     />
                     <div className="mt-2 flex items-center gap-2 text-xs text-dark-muted">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span>Renders directly under the UNIQOVA monogram logo and in footer legal bar.</span>
+                      <span>Renders directly under the UNIQUOVA monogram logo and in footer legal bar.</span>
                     </div>
                   </div>
                 </div>
@@ -7068,8 +7073,8 @@ export default function AdminClient() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {/* Platform 1: LinkedIn */}
                     <div className={`p-5 rounded-2xl border transition-all ${companyInfo.socialLinks?.linkedin?.enabled !== false
-                        ? "bg-white border-border shadow-xs"
-                        : "bg-slate-50/70 border-slate-200 opacity-75"
+                      ? "bg-white border-border shadow-xs"
+                      : "bg-slate-50/70 border-slate-200 opacity-75"
                       }`}>
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2.5">
@@ -7089,14 +7094,14 @@ export default function AdminClient() {
                           type="button"
                           onClick={() => toggleSocialVisibility("linkedin")}
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${companyInfo.socialLinks?.linkedin?.enabled !== false
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                              : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                            : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
                             }`}
                           title="Click to toggle visibility on website (instant save)"
                         >
                           <span className={`w-2 h-2 rounded-full ${companyInfo.socialLinks?.linkedin?.enabled !== false
-                              ? "bg-emerald-500 animate-pulse"
-                              : "bg-slate-400"
+                            ? "bg-emerald-500 animate-pulse"
+                            : "bg-slate-400"
                             }`} />
                           <span>{companyInfo.socialLinks?.linkedin?.enabled !== false ? "Visible" : "Hidden"}</span>
                         </button>
@@ -7143,8 +7148,8 @@ export default function AdminClient() {
 
                     {/* Platform 2: Twitter / X */}
                     <div className={`p-5 rounded-2xl border transition-all ${companyInfo.socialLinks?.twitter?.enabled !== false
-                        ? "bg-white border-border shadow-xs"
-                        : "bg-slate-50/70 border-slate-200 opacity-75"
+                      ? "bg-white border-border shadow-xs"
+                      : "bg-slate-50/70 border-slate-200 opacity-75"
                       }`}>
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2.5">
@@ -7164,14 +7169,14 @@ export default function AdminClient() {
                           type="button"
                           onClick={() => toggleSocialVisibility("twitter")}
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${companyInfo.socialLinks?.twitter?.enabled !== false
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                              : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                            : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
                             }`}
                           title="Click to toggle visibility on website (instant save)"
                         >
                           <span className={`w-2 h-2 rounded-full ${companyInfo.socialLinks?.twitter?.enabled !== false
-                              ? "bg-emerald-500 animate-pulse"
-                              : "bg-slate-400"
+                            ? "bg-emerald-500 animate-pulse"
+                            : "bg-slate-400"
                             }`} />
                           <span>{companyInfo.socialLinks?.twitter?.enabled !== false ? "Visible" : "Hidden"}</span>
                         </button>
@@ -7218,8 +7223,8 @@ export default function AdminClient() {
 
                     {/* Platform 3: Instagram */}
                     <div className={`p-5 rounded-2xl border transition-all ${companyInfo.socialLinks?.instagram?.enabled !== false
-                        ? "bg-white border-border shadow-xs"
-                        : "bg-slate-50/70 border-slate-200 opacity-75"
+                      ? "bg-white border-border shadow-xs"
+                      : "bg-slate-50/70 border-slate-200 opacity-75"
                       }`}>
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2.5">
@@ -7239,14 +7244,14 @@ export default function AdminClient() {
                           type="button"
                           onClick={() => toggleSocialVisibility("instagram")}
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${companyInfo.socialLinks?.instagram?.enabled !== false
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                              : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                            : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
                             }`}
                           title="Click to toggle visibility on website (instant save)"
                         >
                           <span className={`w-2 h-2 rounded-full ${companyInfo.socialLinks?.instagram?.enabled !== false
-                              ? "bg-emerald-500 animate-pulse"
-                              : "bg-slate-400"
+                            ? "bg-emerald-500 animate-pulse"
+                            : "bg-slate-400"
                             }`} />
                           <span>{companyInfo.socialLinks?.instagram?.enabled !== false ? "Visible" : "Hidden"}</span>
                         </button>
@@ -7293,8 +7298,8 @@ export default function AdminClient() {
 
                     {/* Platform 4: Facebook */}
                     <div className={`p-5 rounded-2xl border transition-all ${companyInfo.socialLinks?.facebook?.enabled !== false
-                        ? "bg-white border-border shadow-xs"
-                        : "bg-slate-50/70 border-slate-200 opacity-75"
+                      ? "bg-white border-border shadow-xs"
+                      : "bg-slate-50/70 border-slate-200 opacity-75"
                       }`}>
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2.5">
@@ -7314,14 +7319,14 @@ export default function AdminClient() {
                           type="button"
                           onClick={() => toggleSocialVisibility("facebook")}
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${companyInfo.socialLinks?.facebook?.enabled !== false
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                              : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                            : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
                             }`}
                           title="Click to toggle visibility on website (instant save)"
                         >
                           <span className={`w-2 h-2 rounded-full ${companyInfo.socialLinks?.facebook?.enabled !== false
-                              ? "bg-emerald-500 animate-pulse"
-                              : "bg-slate-400"
+                            ? "bg-emerald-500 animate-pulse"
+                            : "bg-slate-400"
                             }`} />
                           <span>{companyInfo.socialLinks?.facebook?.enabled !== false ? "Visible" : "Hidden"}</span>
                         </button>
@@ -7596,8 +7601,8 @@ export default function AdminClient() {
                               </span>
                               <span
                                 className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${item.isVideo
-                                    ? "bg-purple-600/90 text-white"
-                                    : "bg-white/90 text-dark"
+                                  ? "bg-purple-600/90 text-white"
+                                  : "bg-white/90 text-dark"
                                   }`}
                               >
                                 {item.isVideo ? "Video Loop" : "Static Image"}
@@ -7875,10 +7880,10 @@ export default function AdminClient() {
                                   className="px-2 py-0.5 rounded text-[10px] font-black uppercase text-white tracking-widest"
                                   style={{ backgroundColor: story.accentColor || "#7545F5" }}
                                 >
-                                  {story.logoType || story.companyName.substring(0, 4)}
+                                  {story.logoType || (story.companyName ? story.companyName.substring(0, 4) : "BRAND")}
                                 </span>
                                 <span className="font-black text-base text-dark">
-                                  {story.companyName}
+                                  {story.companyName || "Untitled Brand"}
                                 </span>
                               </div>
                             )}
@@ -8731,8 +8736,8 @@ export default function AdminClient() {
                       type="button"
                       onClick={() => setFormData({ ...formData, mediaType: "image" })}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${formData.mediaType === "image"
-                          ? "bg-primary text-white shadow-xs"
-                          : "bg-white text-dark-muted hover:text-dark border border-border"
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-white text-dark-muted hover:text-dark border border-border"
                         }`}
                     >
                       Image
@@ -8741,8 +8746,8 @@ export default function AdminClient() {
                       type="button"
                       onClick={() => setFormData({ ...formData, mediaType: "video" })}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${formData.mediaType === "video"
-                          ? "bg-primary text-white shadow-xs"
-                          : "bg-white text-dark-muted hover:text-dark border border-border"
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-white text-dark-muted hover:text-dark border border-border"
                         }`}
                     >
                       Video
@@ -8771,8 +8776,8 @@ export default function AdminClient() {
                         type="button"
                         onClick={() => setFormData({ ...formData, mediaUrl: preset.url })}
                         className={`text-[10px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${formData.mediaUrl === preset.url
-                            ? "border-primary bg-primary text-white font-bold shadow-xs"
-                            : "border-border bg-white text-dark-muted hover:text-primary hover:border-primary/40"
+                          ? "border-primary bg-primary text-white font-bold shadow-xs"
+                          : "border-border bg-white text-dark-muted hover:text-primary hover:border-primary/40"
                           }`}
                       >
                         {preset.label}
@@ -9073,8 +9078,8 @@ export default function AdminClient() {
                       >
                         <Star
                           className={`w-6 h-6 ${star <= reviewFormData.rating
-                              ? "fill-amber-400 text-amber-400"
-                              : "text-gray-300"
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-gray-300"
                             }`}
                         />
                       </button>
@@ -9095,7 +9100,7 @@ export default function AdminClient() {
                   rows={4}
                   value={reviewFormData.quote}
                   onChange={(e) => setReviewFormData({ ...reviewFormData, quote: e.target.value })}
-                  placeholder="Share the client's detailed feedback, measurable improvements, and experience working with UNIQOVA..."
+                  placeholder="Share the client's detailed feedback, measurable improvements, and experience working with UNIQUOVA..."
                   required
                   className="w-full bg-white border border-border rounded-xl px-3.5 py-2.5 text-xs text-dark placeholder:text-dark-muted/50 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 leading-relaxed transition-all"
                 />
@@ -9134,8 +9139,8 @@ export default function AdminClient() {
                         type="button"
                         onClick={() => setReviewFormData({ ...reviewFormData, avatar: p.url })}
                         className={`inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${reviewFormData.avatar === p.url
-                            ? "border-amber-400 bg-amber-50 text-amber-800 font-bold shadow-xs"
-                            : "border-border bg-white text-dark-muted hover:text-dark hover:border-border"
+                          ? "border-amber-400 bg-amber-50 text-amber-800 font-bold shadow-xs"
+                          : "border-border bg-white text-dark-muted hover:text-dark hover:border-border"
                           }`}
                       >
                         <img src={p.url} alt={p.label} className="w-4 h-4 rounded-full object-cover" />
@@ -9473,8 +9478,8 @@ export default function AdminClient() {
                           }));
                         }}
                         className={`p-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer text-left ${brandFormData.logoUrl === preset.url
-                            ? "bg-primary-light border-primary text-primary font-bold shadow-xs"
-                            : "bg-white border-border text-dark-muted hover:bg-softBg hover:text-dark"
+                          ? "bg-primary-light border-primary text-primary font-bold shadow-xs"
+                          : "bg-white border-border text-dark-muted hover:bg-softBg hover:text-dark"
                           }`}
                       >
                         <div className="w-6 h-6 rounded bg-softBg flex items-center justify-center shrink-0 p-0.5">
@@ -9613,8 +9618,8 @@ export default function AdminClient() {
                             setCapabilityFormData((prev) => ({ ...prev, category: cat }))
                           }
                           className={`text-[10px] px-2 py-0.5 rounded-md border font-semibold transition-all cursor-pointer ${capabilityFormData.category === cat
-                              ? "bg-primary text-white border-primary"
-                              : "bg-softBg text-dark-muted border-border hover:text-dark"
+                            ? "bg-primary text-white border-primary"
+                            : "bg-softBg text-dark-muted border-border hover:text-dark"
                             }`}
                         >
                           {cat}
@@ -9637,8 +9642,8 @@ export default function AdminClient() {
                       type="button"
                       onClick={() => setCapabilityFormData((prev) => ({ ...prev, track: 1 }))}
                       className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${capabilityFormData.track === 1
-                          ? "bg-primary-light border-primary shadow-xs"
-                          : "bg-white border-border hover:bg-softBg"
+                        ? "bg-primary-light border-primary shadow-xs"
+                        : "bg-white border-border hover:bg-softBg"
                         }`}
                     >
                       <p className="text-xs font-black text-dark">Track 1 (Top)</p>
@@ -9649,8 +9654,8 @@ export default function AdminClient() {
                       type="button"
                       onClick={() => setCapabilityFormData((prev) => ({ ...prev, track: 2 }))}
                       className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${capabilityFormData.track === 2
-                          ? "bg-indigo-50 border-indigo-500 shadow-xs"
-                          : "bg-white border-border hover:bg-softBg"
+                        ? "bg-indigo-50 border-indigo-500 shadow-xs"
+                        : "bg-white border-border hover:bg-softBg"
                         }`}
                     >
                       <p className="text-xs font-black text-dark">Track 2 (Bottom)</p>
@@ -9729,8 +9734,8 @@ export default function AdminClient() {
                         setCapabilityFormData((prev) => ({ ...prev, iconKey: option.key }))
                       }
                       className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 transition-all cursor-pointer text-left ${capabilityFormData.iconKey === option.key
-                          ? "bg-primary-light border-primary text-primary font-bold shadow-xs"
-                          : "bg-white border-border text-dark-muted hover:bg-white hover:text-dark hover:border-primary/30"
+                        ? "bg-primary-light border-primary text-primary font-bold shadow-xs"
+                        : "bg-white border-border text-dark-muted hover:bg-white hover:text-dark hover:border-primary/30"
                         }`}
                     >
                       <div className="w-7 h-7 rounded-lg bg-softBg flex items-center justify-center shrink-0">
@@ -9849,8 +9854,8 @@ export default function AdminClient() {
                       setSelectedWorkFormData((prev) => ({ ...prev, isVideo: false }))
                     }
                     className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer ${!selectedWorkFormData.isVideo
-                        ? "bg-primary text-white border-primary shadow-xs"
-                        : "bg-white text-dark-muted border-border hover:bg-softBg"
+                      ? "bg-primary text-white border-primary shadow-xs"
+                      : "bg-white text-dark-muted border-border hover:bg-softBg"
                       }`}
                   >
                     <ImageIcon className="w-4 h-4" />
@@ -9863,8 +9868,8 @@ export default function AdminClient() {
                       setSelectedWorkFormData((prev) => ({ ...prev, isVideo: true }))
                     }
                     className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer ${selectedWorkFormData.isVideo
-                        ? "bg-purple-600 text-white border-purple-600 shadow-xs"
-                        : "bg-white text-dark-muted border-border hover:bg-softBg"
+                      ? "bg-purple-600 text-white border-purple-600 shadow-xs"
+                      : "bg-white text-dark-muted border-border hover:bg-softBg"
                       }`}
                   >
                     <Video className="w-4 h-4" />
@@ -9926,8 +9931,8 @@ export default function AdminClient() {
                           setSelectedWorkFormData((prev) => ({ ...prev, src: preset.path }))
                         }
                         className={`text-[10px] px-2.5 py-1 rounded-lg border font-semibold transition-all cursor-pointer ${selectedWorkFormData.src === preset.path
-                            ? "bg-primary text-white border-primary shadow-xs"
-                            : "bg-softBg text-dark-muted border-border hover:text-dark hover:border-primary/40"
+                          ? "bg-primary text-white border-primary shadow-xs"
+                          : "bg-softBg text-dark-muted border-border hover:text-dark hover:border-primary/40"
                           }`}
                       >
                         {preset.label}
@@ -10108,8 +10113,8 @@ export default function AdminClient() {
                 type="button"
                 onClick={() => setFounderModalTab("company")}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${founderModalTab === "company"
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-softBg text-dark-muted hover:text-dark"
+                  ? "bg-primary text-white shadow-xs"
+                  : "bg-softBg text-dark-muted hover:text-dark"
                   }`}
               >
                 1. Company &amp; Branding
@@ -10118,8 +10123,8 @@ export default function AdminClient() {
                 type="button"
                 onClick={() => setFounderModalTab("founder")}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${founderModalTab === "founder"
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-softBg text-dark-muted hover:text-dark"
+                  ? "bg-primary text-white shadow-xs"
+                  : "bg-softBg text-dark-muted hover:text-dark"
                   }`}
               >
                 2. Founder &amp; Testimonial
@@ -10128,8 +10133,8 @@ export default function AdminClient() {
                 type="button"
                 onClick={() => setFounderModalTab("metrics")}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${founderModalTab === "metrics"
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-softBg text-dark-muted hover:text-dark"
+                  ? "bg-primary text-white shadow-xs"
+                  : "bg-softBg text-dark-muted hover:text-dark"
                   }`}
               >
                 3. Impact Metrics ({founderFormData.metrics.length})
@@ -10138,8 +10143,8 @@ export default function AdminClient() {
                 type="button"
                 onClick={() => setFounderModalTab("work")}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${founderModalTab === "work"
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-softBg text-dark-muted hover:text-dark"
+                  ? "bg-primary text-white shadow-xs"
+                  : "bg-softBg text-dark-muted hover:text-dark"
                   }`}
               >
                 4. Deliverables Showcase ({founderFormData.workImages.length})
@@ -10154,7 +10159,7 @@ export default function AdminClient() {
                     {/* Company Name */}
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-dark mb-1.5">
-                        Company Name *
+                        Company Name (Optional)
                       </label>
                       <input
                         type="text"
@@ -10163,9 +10168,21 @@ export default function AdminClient() {
                           setFounderFormData((prev) => ({ ...prev, companyName: e.target.value }))
                         }
                         placeholder="e.g. Outset Law"
-                        required
                         className="w-full bg-white border border-border rounded-xl px-3.5 py-2.5 text-xs text-dark focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-dark-muted/40 shadow-xs font-medium"
                       />
+                      <label className="mt-2 inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={founderFormData.hideCompanyName}
+                          onChange={(e) =>
+                            setFounderFormData((prev) => ({ ...prev, hideCompanyName: e.target.checked }))
+                          }
+                          className="w-4 h-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer"
+                        />
+                        <span className="text-[11px] text-dark-muted font-medium">
+                          Hide company name text next to logo (show logo mark only)
+                        </span>
+                      </label>
                     </div>
 
                     {/* Company Category */}
@@ -10207,8 +10224,8 @@ export default function AdminClient() {
                               setFounderFormData((prev) => ({ ...prev, accentColor: swatch.color }))
                             }
                             className={`w-7 h-7 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${founderFormData.accentColor === swatch.color
-                                ? "border-dark ring-2 ring-primary/30 scale-110"
-                                : "border-border/60 hover:scale-105"
+                              ? "border-dark ring-2 ring-primary/30 scale-110"
+                              : "border-border/60 hover:scale-105"
                               }`}
                             style={{ backgroundColor: swatch.color }}
                             title={swatch.label}
@@ -10265,8 +10282,8 @@ export default function AdminClient() {
                             setFounderFormData((prev) => ({ ...prev, logoType: preset.type }))
                           }
                           className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${founderFormData.logoType === preset.type
-                              ? "bg-primary text-white border-primary shadow-xs"
-                              : "bg-white text-dark-muted border-border hover:bg-softBg"
+                            ? "bg-primary text-white border-primary shadow-xs"
+                            : "bg-white text-dark-muted border-border hover:bg-softBg"
                             }`}
                         >
                           {preset.label}
@@ -10307,15 +10324,30 @@ export default function AdminClient() {
                       />
 
                       {founderFormData.customLogoUrl && (
-                        <div className="flex items-center gap-3 pt-1">
-                          <span className="text-[11px] text-dark-muted font-medium">Logo Preview:</span>
-                          <div className="p-2 bg-white rounded-xl border border-border inline-flex items-center">
-                            <img
-                              src={founderFormData.customLogoUrl}
-                              alt="Logo Preview"
-                              className="h-6 w-auto max-w-[140px] object-contain"
-                            />
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="flex items-center gap-3">
+                            <span className="text-[11px] text-dark-muted font-medium">Logo Preview:</span>
+                            <div className="p-2 bg-white rounded-xl border border-border inline-flex items-center">
+                              <img
+                                src={founderFormData.customLogoUrl}
+                                alt="Logo Preview"
+                                className="h-6 w-auto max-w-[140px] object-contain"
+                              />
+                            </div>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFounderFormData((prev) => ({
+                                ...prev,
+                                customLogoUrl: "",
+                                logoType: "outset",
+                              }))
+                            }
+                            className="text-[11px] font-bold text-red-500 hover:text-red-700 hover:underline cursor-pointer"
+                          >
+                            Remove Logo
+                          </button>
                         </div>
                       )}
                     </div>
@@ -10441,8 +10473,8 @@ export default function AdminClient() {
                           type="button"
                           onClick={() => setFounderFormData((prev) => ({ ...prev, founderAvatar: p }))}
                           className={`text-[10px] px-2 py-0.5 rounded-lg border font-semibold ${founderFormData.founderAvatar === p
-                              ? "bg-primary text-white border-primary"
-                              : "bg-softBg text-dark-muted border-border"
+                            ? "bg-primary text-white border-primary"
+                            : "bg-softBg text-dark-muted border-border"
                             }`}
                         >
                           Team {idx + 1}

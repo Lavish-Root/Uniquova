@@ -44,13 +44,13 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   const bgImage = SERVICE_BG_IMAGES[service.slug] || "/images/hero-reference.jpg";
 
   return {
-    title: `${service.title} — Services | UNIQOVA`,
+    title: `${service.title} — Services | UNIQUOVA`,
     description: service.shortDesc,
     alternates: {
       canonical: `/services/${service.slug}`,
     },
     openGraph: {
-      title: `${service.title} — UNIQOVA | Digital Agency`,
+      title: `${service.title} — UNIQUOVA | Digital Agency`,
       description: service.shortDesc,
       url: `https://uniquova.com/services/${service.slug}`,
       siteName: "UNIQUOVA",
@@ -61,13 +61,13 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
           url: bgImage,
           width: 1200,
           height: 630,
-          alt: `${service.title} — UNIQOVA`,
+          alt: `${service.title} — UNIQUOVA`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${service.title} — UNIQOVA`,
+      title: `${service.title} — UNIQUOVA`,
       description: service.shortDesc,
       images: [bgImage],
     },

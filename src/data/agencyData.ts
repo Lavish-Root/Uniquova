@@ -1256,10 +1256,11 @@ export interface BrandWorkItem {
 
 export interface FounderStory {
   id: string;
-  companyName: string;
+  companyName?: string;
   companyCategory: string;
   logoType?: "megahr" | "913" | "ruuster" | "euroteam" | "needle" | "outset" | "custom";
   customLogoUrl?: string;
+  hideCompanyName?: boolean;
   quote: string;
   founderName: string;
   founderRole: string;

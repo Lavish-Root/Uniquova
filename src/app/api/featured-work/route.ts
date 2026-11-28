@@ -32,7 +32,7 @@ async function saveBase64Image(dataUri: string, folder: string, prefix: string):
 }
 
 async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
   try {
     const data = await fs.readFile(CONFIG_FILE, "utf-8");
     const config = JSON.parse(data);
@@ -73,6 +73,42 @@ async function writeFeaturedWorks(items: FeaturedWorkItem[]): Promise<void> {
   await fs.writeFile(DATA_FILE, JSON.stringify(items, null, 2), "utf-8");
 }
 
+async function upsertFeaturedWork(body: Partial<FeaturedWorkItem>) {
+  if (!body || !body.title || !body.domain) {
+    return NextResponse.json({ success: false, message: "Title and Domain are required" }, { status: 400 });
+  }
+
+  const works = await readFeaturedWorks();
+
+  // Process image if base64
+  let image = body.image || "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_480.webp";
+  if (image.startsWith("data:image/")) {
+    image = await saveBase64Image(image, "portfolio", "featured_work");
+  }
+
+  const featuredId = body.id || `featured-${Date.now()}`;
+  const existingIndex = works.findIndex((w) => w.id === featuredId);
+
+  const featuredItem: FeaturedWorkItem = {
+    id: featuredId,
+    title: body.title.trim(),
+    domain: body.domain.trim(),
+    tagline: body.tagline ? body.tagline.trim() : undefined,
+    image,
+    domainLink: body.domainLink || "/our-work",
+    order: typeof body.order === "number" ? body.order : works.length + 1,
+  };
+
+  if (existingIndex >= 0) {
+    works[existingIndex] = featuredItem;
+  } else {
+    works.push(featuredItem);
+  }
+
+  await writeFeaturedWorks(works);
+  return NextResponse.json({ success: true, item: featuredItem }, { headers: NO_CACHE_HEADERS });
+}
+
 // GET: Fetch all featured work items
 export async function GET() {
   try {
@@ -95,39 +131,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    if (!body || !body.title || !body.domain) {
-      return NextResponse.json({ success: false, message: "Title and Domain are required" }, { status: 400 });
-    }
-
-    const works = await readFeaturedWorks();
-
-    // Process image if base64
-    let image = body.image || "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_480.webp";
-    if (image.startsWith("data:image/")) {
-      image = await saveBase64Image(image, "portfolio", "featured_work");
-    }
-
-    const featuredId = body.id || `featured-${Date.now()}`;
-    const existingIndex = works.findIndex((w) => w.id === featuredId);
-
-    const featuredItem: FeaturedWorkItem = {
-      id: featuredId,
-      title: body.title.trim(),
-      domain: body.domain.trim(),
-      tagline: body.tagline ? body.tagline.trim() : undefined,
-      image,
-      domainLink: body.domainLink || "/services/web-development",
-      order: typeof body.order === "number" ? body.order : works.length + 1,
-    };
-
-    if (existingIndex >= 0) {
-      works[existingIndex] = featuredItem;
-    } else {
-      works.push(featuredItem);
-    }
-
-    await writeFeaturedWorks(works);
-    return NextResponse.json({ success: true, item: featuredItem }, { headers: NO_CACHE_HEADERS });
+    return await upsertFeaturedWork(body);
   } catch (error) {
     return NextResponse.json(
       { success: false, message: error instanceof Error ? error.message : "Failed to save featured work" },
@@ -151,9 +155,9 @@ export async function PUT(request: Request) {
       return NextResponse.json({ success: true, items: body.items }, { headers: NO_CACHE_HEADERS });
     }
 
-    // Otherwise single item update
-    if (body.id) {
-      return POST(request);
+    // Otherwise single item update using already-parsed body
+    if (body && body.id) {
+      return await upsertFeaturedWork(body);
     }
 
     return NextResponse.json({ success: false, message: "Invalid payload" }, { status: 400 });

@@ -23,14 +23,14 @@ export async function sendOtpEmail({
   otp: string;
 }): Promise<SendOtpResult> {
   const resendApiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "UNIQOVA Security <onboarding@resend.dev>";
+  const fromEmail = process.env.RESEND_FROM_EMAIL || "UNIQUOVA Security <onboarding@resend.dev>";
 
   const emailHtml = `
     <!DOCTYPE html>
     <html>
       <head>
         <meta charset="utf-8">
-        <title>UNIQOVA Gateway Verification Code</title>
+        <title>UNIQUOVA Gateway Verification Code</title>
       </head>
       <body style="margin: 0; padding: 0; background-color: #0E0C15; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #FFFFFF;">
         <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #0E0C15; padding: 40px 20px;">
@@ -41,7 +41,7 @@ export async function sendOtpEmail({
                 <tr>
                   <td style="padding: 30px; text-align: center; background: linear-gradient(135deg, rgba(117,69,245,0.15) 0%, rgba(117,69,245,0) 100%); border-bottom: 1px solid rgba(255,255,255,0.08);">
                     <h1 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: #FFFFFF;">
-                      UNIQ<span style="color: #7545F5;">OVA</span>
+                      UNIQU<span style="color: #7545F5;">OVA</span>
                     </h1>
                     <p style="margin: 6px 0 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #7545F5; font-weight: 700;">
                       Security Gateway — uniq_up
@@ -55,7 +55,7 @@ export async function sendOtpEmail({
                       Password Reset Verification
                     </h2>
                     <p style="margin: 0 0 25px 0; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.65);">
-                      Use the one-time passcode below to authorize a password change for your UNIQOVA administrative portal.
+                      Use the one-time passcode below to authorize a password change for your UNIQUOVA administrative portal.
                     </p>
                     
                     <!-- OTP Box -->
@@ -75,7 +75,7 @@ export async function sendOtpEmail({
                 <tr>
                   <td style="padding: 20px 30px; background-color: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.06); text-align: center;">
                     <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.3);">
-                      © 2026 UNIQOVA Digital Agency. All rights reserved.
+                      © 2026 UNIQUOVA Digital Agency. All rights reserved.
                     </p>
                   </td>
                 </tr>
@@ -89,7 +89,7 @@ export async function sendOtpEmail({
 
   // Always log to console for dev / audit
   console.log("=================================================");
-  console.log("🔐 [UNIQOVA CMS GATEWAY OTP GENERATED]");
+  console.log("🔐 [UNIQUOVA CMS GATEWAY OTP GENERATED]");
   console.log(`Recipient Email: ${toEmail}`);
   console.log(`Verification Code (OTP): >>> ${otp} <<<`);
   console.log(`Valid For: 5 minutes (${new Date(Date.now() + 5 * 60 * 1000).toLocaleTimeString()})`);
@@ -107,7 +107,7 @@ export async function sendOtpEmail({
         body: JSON.stringify({
           from: fromEmail,
           to: [toEmail],
-          subject: `Your UNIQOVA Admin Verification Code: ${otp}`,
+          subject: `Your UNIQUOVA Admin Verification Code: ${otp}`,
           html: emailHtml,
         }),
       });
@@ -164,7 +164,7 @@ export async function sendLeadNotificationEmail({
   };
 }): Promise<void> {
   const resendApiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "UNIQOVA Security <onboarding@resend.dev>";
+  const fromEmail = process.env.RESEND_FROM_EMAIL || "UNIQUOVA Security <onboarding@resend.dev>";
   if (!resendApiKey) return;
 
   const emailHtml = `
@@ -183,7 +183,7 @@ export async function sendLeadNotificationEmail({
             <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #e4e4e7;">${lead.description}</p>
           </div>
           <div style="margin-top: 22px; text-align: center;">
-            <a href="https://uniquova.com/uniq_up" style="display: inline-block; background: #7545F5; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 13px; padding: 12px 24px; border-radius: 8px;">View in UNIQOVA CMS →</a>
+            <a href="https://uniquova.com/uniq_up" style="display: inline-block; background: #7545F5; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 13px; padding: 12px 24px; border-radius: 8px;">View in UNIQUOVA CMS →</a>
           </div>
         </div>
       </body>

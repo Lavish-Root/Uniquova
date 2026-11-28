@@ -38,7 +38,9 @@ const config: Config = {
         softBg: "#FAF9FF",
       },
       fontFamily: {
-        sans: ['var(--font-plus-jakarta)', '"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        sans: ['var(--font-liberation-serif)', '"Liberation Serif"', 'Georgia', 'serif', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-liberation-serif)', '"Liberation Serif"', 'Georgia', 'serif'],
+        primary: ['var(--font-liberation-serif)', '"Liberation Serif"', 'Georgia', 'serif'],
       },
       boxShadow: {
         'glow-sm': "0 4px 15px rgba(117, 69, 245, 0.15)",

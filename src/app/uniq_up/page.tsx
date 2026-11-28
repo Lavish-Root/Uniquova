@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import AdminClient from "@/components/AdminClient";
 
 export const metadata: Metadata = {
-  title: "UNIQOVA Gateway | System Operations",
+  title: "UNIQUOVA Gateway | System Operations",
   description: "Internal project and portfolio operations gateway.",
   robots: {
     index: false,

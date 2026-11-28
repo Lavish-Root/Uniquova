@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import ScrollHeading from "@/components/ScrollHeading";
 import ServicesMarquee from "./ServicesMarquee";
+import initialCoreServices from "@/data/coreServices.json";
 
 export interface DomainTag {
   label: string;
@@ -23,6 +24,7 @@ export interface ServiceCardData {
   defaultImage: string;
   tags: DomainTag[];
   link: string;
+  order?: number;
 }
 
 const CORE_SERVICES: ServiceCardData[] = [
@@ -137,6 +139,13 @@ function ServiceCard({
   const [activeTagIndex, setActiveTagIndex] = useState<number | null>(null);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isManualTagHover, setIsManualTagHover] = useState<boolean>(false);
+
+  // Sync displayed cover image whenever CMS service data updates
+  useEffect(() => {
+    if (!isHovered && !isManualTagHover) {
+      setActiveImage(service.defaultImage);
+    }
+  }, [service.defaultImage, isHovered, isManualTagHover]);
 
   // Automatic image slideshow when the card is hovered
   useEffect(() => {
@@ -269,6 +278,55 @@ function ServiceCard({
 }
 
 export default function ServicesSection({ onSelectService }: ServicesSectionProps) {
+  const [services, setServices] = useState<ServiceCardData[]>(() => {
+    const seed = Array.isArray(initialCoreServices) && initialCoreServices.length > 0
+      ? (initialCoreServices as ServiceCardData[])
+      : CORE_SERVICES;
+    return [...seed].sort((a, b) => (a.order || 0) - (b.order || 0));
+  });
+
+  const fetchLatestServices = useCallback(() => {
+    fetch(`/api/core-services?t=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data?.services;
+        if (Array.isArray(list)) {
+          const sorted = [...list].sort((a, b) => (a.order || 0) - (b.order || 0));
+          setServices(sorted);
+          try {
+            sessionStorage.setItem("uniquova_services_cache", JSON.stringify(sorted));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // keep current fallback
+      });
+  }, []);
+
+  useEffect(() => {
+    fetchLatestServices();
+
+    const handleCustomUpdate = () => fetchLatestServices();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "uniquova_services_sync") {
+        fetchLatestServices();
+      }
+    };
+    const handleFocus = () => fetchLatestServices();
+
+    window.addEventListener("servicesUpdated", handleCustomUpdate);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("servicesUpdated", handleCustomUpdate);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [fetchLatestServices]);
+
   return (
     <section id="services" className="py-20 lg:py-28 bg-[#FAF9FF] relative overflow-hidden">
       {/* Decorative ambient background blurs */}
@@ -288,9 +346,9 @@ export default function ServicesSection({ onSelectService }: ServicesSectionProp
           subtitle="From scaling high-volume marketplace stores to architecting custom web and mobile applications, we deliver end-to-end digital excellence designed for scalable revenue."
         />
 
-        {/* 6 Cards Grid: Exactly Matching Reference Layout */}
+        {/* Services Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 mb-16">
-          {CORE_SERVICES.map((service) => (
+          {services.map((service) => (
             <ServiceCard
               key={service.id}
               service={service}

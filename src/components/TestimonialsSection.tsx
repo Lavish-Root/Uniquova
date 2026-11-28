@@ -98,7 +98,7 @@ export default function TestimonialsSection() {
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={t.avatar}
-              alt={`${t.name} — Client Testimonial for UNIQOVA`}
+              alt={`${t.name} — Client Testimonial for UNIQUOVA`}
               width={44}
               height={44}
               loading="lazy"

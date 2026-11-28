@@ -596,7 +596,7 @@ export default function ContactClient() {
                     </div>
                     <div className="flow-root sm:flex sm:items-center sm:justify-between sm:gap-4">
                       <p className="text-xs text-dark-muted leading-relaxed inline sm:block">
-                        Already partnered with UNIQOVA? Share your experience, project review, and feedback with our executive team.
+                        Already partnered with UNIQUOVA? Share your experience, project review, and feedback with our executive team.
                       </p>
                       <button
                         type="button"

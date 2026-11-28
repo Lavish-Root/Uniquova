@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import Analytics from "@/components/Analytics";
 import FloatingFeedbackButton from "@/components/FloatingFeedbackButton";
 import FloatingWhatsAppButton from "@/components/FloatingWhatsAppButton";
 import GlobalPageLoader from "@/components/GlobalPageLoader";
 
+const liberationSerif = localFont({
+  src: "./fonts/LiberationSerif-Regular.ttf",
+  variable: "--font-liberation-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://uniquova.com"),
   title: {
     default: "UNIQUOVA — Premium Full-Service Digital Agency | Your Vision. Our Expertise.",
-    template: "%s | UNIQOVA",
+    template: "%s | UNIQUOVA",
   },
   description:
     "UNIQUOVA is India's leading full-service digital agency. We specialize in Amazon & Flipkart marketplace management, Next.js web development, mobile apps, branding, and graphic design to scale your business.",
@@ -74,7 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="font-sans bg-white text-dark antialiased selection:bg-primary/20 selection:text-primary-dark">
+      <body className={`${liberationSerif.variable} font-sans bg-white text-dark antialiased selection:bg-primary/20 selection:text-primary-dark`}>
         <GlobalPageLoader />
         {children}
         <FloatingFeedbackButton />

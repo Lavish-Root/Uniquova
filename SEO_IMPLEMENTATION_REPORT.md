@@ -1,6 +1,6 @@
-# UNIQOVA SEO Implementation & Architecture Report
+# UNIQUOVA SEO Implementation & Architecture Report
 
-**Client / Brand:** UNIQOVA (`https://uniquova.com`)  
+**Client / Brand:** UNIQUOVA (`https://uniquova.com`)  
 **Prepared By:** Senior Technical SEO & Full-Stack Web Engineering Specialist  
 **Status:** Successfully Implemented & Build Verified (`npm run build` static export: 24/24 routes passed)  
 **Date:** November 2026  
@@ -9,9 +9,9 @@
 
 ## Executive Summary
 
-UNIQOVA has been elevated from a client-rendered single-page presentation to an **enterprise-grade, search-engine-optimized, statically-prerendered digital agency platform**. Every critical technical SEO factor—including Server Component metadata decoupling, structured JSON-LD schemas, automated XML sitemaps, semantic heading hierarchies, canonical enforcement, Core Web Vitals layout shift prevention, and Google Analytics 4 event hooks—has been directly coded, validated, and tested within the Next.js 14 App Router codebase.
+UNIQUOVA has been elevated from a client-rendered single-page presentation to an **enterprise-grade, search-engine-optimized, statically-prerendered digital agency platform**. Every critical technical SEO factor—including Server Component metadata decoupling, structured JSON-LD schemas, automated XML sitemaps, semantic heading hierarchies, canonical enforcement, Core Web Vitals layout shift prevention, and Google Analytics 4 event hooks—has been directly coded, validated, and tested within the Next.js 14 App Router codebase.
 
-The website is now fully prepared to capture high-intent commercial and transactional queries in India and international markets, prioritizing UNIQOVA's primary business driver: **E-commerce Management (Amazon, Flipkart, Cataloging & Marketplace PPC)**.
+The website is now fully prepared to capture high-intent commercial and transactional queries in India and international markets, prioritizing UNIQUOVA's primary business driver: **E-commerce Management (Amazon, Flipkart, Cataloging & Marketplace PPC)**.
 
 ---
 
@@ -91,7 +91,7 @@ Configured 301 server redirects so that legacy/shorthand URLs preserve full link
 Built structured data generators compliant with Google Search Central and Schema.org standards:
 
 1. **Organization & WebSite Schema (`/`):**
-   - Declares UNIQOVA, official URL, logo, contact points, and target market.
+   - Declares UNIQUOVA, official URL, logo, contact points, and target market.
    - Zero fabrication of fake physical addresses, founding years, or awards.
 2. **ProfessionalService / LocalBusiness Readiness Schema (`/contact`):**
    - Pre-configured for genuine Indian business operations with hours `Mo-Sa 10:00-19:00`, service areas (`["India", "United States", "United Kingdom", "United Arab Emirates"]`), and supported languages (`["en", "hi"]`).
@@ -135,7 +135,7 @@ Inspected and refactored headings across the entire application:
 ## 6. Information Architecture & Internal Linking
 
 ### 6.1 Dedicated E-commerce Sub-Service Architecture
-Recognizing that **E-commerce Management** is UNIQOVA's highest business priority, the codebase was expanded from generic service buckets to 4 dedicated high-intent sub-services in `SERVICES_DATA`:
+Recognizing that **E-commerce Management** is UNIQUOVA's highest business priority, the codebase was expanded from generic service buckets to 4 dedicated high-intent sub-services in `SERVICES_DATA`:
 1. **Amazon Seller Account Management** (`/services/amazon-account-management`)
 2. **Flipkart Seller Account Management** (`/services/flipkart-account-management`)
 3. **Amazon PPC & Marketplace Advertising** (`/services/amazon-ppc-management`)

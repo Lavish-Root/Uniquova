@@ -1,9 +1,9 @@
 [
   {
     "id": "mega-hr",
-    "companyName": ".",
+    "companyName": "Syaahi",
     "companyCategory": "Technology, Information and Internet",
-    "logoType": "custom",
+    "logoType": "outset",
     "quote": "“A thoughtful blend of creativity, functionality, and elegant design. UNIQUOVA brought the Syaahi vision to life with an experience that feels truly special.”",
     "founderName": "SHREYANSH",
     "founderRole": "Founder & CEO",
@@ -11,7 +11,7 @@
     "projectLink": "/our-work",
     "accentColor": "#7545F5",
     "metrics": [],
-    "caseStudySummary": "UNIQOVA transformed Syaahi into a modern digital reading platform with elegant typography, intuitive UI/UX, and a seamless experience for literature lovers.",
+    "caseStudySummary": "UNIQUOVA transformed Syaahi into a modern digital reading platform with elegant typography, intuitive UI/UX, and a seamless experience for literature lovers.",
     "workImages": [
       {
         "id": "megahr-w1",
@@ -47,7 +47,7 @@
         "title": "Mobile App Interface",
         "image": "/images/trusted_founders/deliverable_1795850814840_0tsc6.webp",
         "caption": "Modern layouts crafted for readers.",
-        "quote": "“The platform interface engineered by UNIQOVA allowed recruiters to screen 10x more candidates effortlessly.”",
+        "quote": "“The platform interface engineered by UNIQUOVA allowed recruiters to screen 10x more candidates effortlessly.”",
         "founderName": "Darren Bounds",
         "founderRole": "Founder & CEO, MegaHR",
         "metrics": [
@@ -74,7 +74,7 @@
         "title": "Brand Visual Identity",
         "image": "/images/trusted_founders/deliverable_1795850814847_gfukc.webp",
         "caption": "Elegant typography and cohesive visual language.",
-        "quote": "“From logo geometry to color tokens, UNIQOVA created a unified brand language that scales with our enterprise growth.”",
+        "quote": "“From logo geometry to color tokens, UNIQUOVA created a unified brand language that scales with our enterprise growth.”",
         "founderName": "Darren Bounds",
         "founderRole": "Founder & CEO, MegaHR",
         "metrics": [
@@ -157,7 +157,7 @@
         "title": "Brand Visual Identity",
         "image": "/images/trusted_founders/deliverable_1795850814847_gfukc.webp",
         "caption": "Elegant typography and cohesive visual language.",
-        "quote": "“From logo geometry to color tokens, UNIQOVA created a unified brand language that scales with our enterprise growth.”",
+        "quote": "“From logo geometry to color tokens, UNIQUOVA created a unified brand language that scales with our enterprise growth.”",
         "founderName": "Darren Bounds",
         "founderRole": "Founder & CEO, MegaHR",
         "metrics": [
@@ -186,7 +186,7 @@
         "title": "Mobile App Interface",
         "image": "/images/trusted_founders/deliverable_1795850814840_0tsc6.webp",
         "caption": "Modern layouts crafted for readers.",
-        "quote": "“The platform interface engineered by UNIQOVA allowed recruiters to screen 10x more candidates effortlessly.”",
+        "quote": "“The platform interface engineered by UNIQUOVA allowed recruiters to screen 10x more candidates effortlessly.”",
         "founderName": "Darren Bounds",
         "founderRole": "Founder & CEO, MegaHR",
         "metrics": [
@@ -236,13 +236,14 @@
     ],
     "order": 1,
     "featured": true,
-    "customLogoUrl": "/images/trusted_founders/logo_1795850984739_drn2p.png"
+    "customLogoUrl": "/images/trusted_founders/logo_1795850984739_drn2p.png",
+    "hideCompanyName": false
   },
   {
     "id": "913-ai",
     "companyName": "Slicco",
     "companyCategory": "Fast-Casual American Pizzeria",
-    "logoType": "custom",
+    "logoType": "outset",
     "quote": "“A complete brand we're proud to put in front of investors and customers.”",
     "founderName": "Jason Miller",
     "founderRole": "Founder & Owner, Slicco (USA)",
@@ -313,7 +314,7 @@
         "title": "Slicco — Custom Retro Mascot & Cups",
         "image": "/images/trusted_founders/deliverable_1795853334666_kid7g.webp",
         "caption": "Character Illustration & Dual-Tone Cups",
-        "quote": "“The physical touchpoints and packaging created by UNIQOVA left institutional investors speechless.”",
+        "quote": "“The physical touchpoints and packaging created by UNIQUOVA left institutional investors speechless.”",
         "founderName": "Immo Ait Stapelfeld",
         "founderRole": "CEO & Founder, 913.ai",
         "metrics": [
@@ -396,7 +397,7 @@
         "title": "Slicco — Custom Retro Mascot & Cups",
         "image": "/images/trusted_founders/deliverable_1795853334666_kid7g.webp",
         "caption": "Character Illustration & Dual-Tone Cups",
-        "quote": "“The physical touchpoints and packaging created by UNIQOVA left institutional investors speechless.”",
+        "quote": "“The physical touchpoints and packaging created by UNIQUOVA left institutional investors speechless.”",
         "founderName": "Immo Ait Stapelfeld",
         "founderRole": "CEO & Founder, 913.ai",
         "metrics": [
@@ -479,38 +480,25 @@
   },
   {
     "id": "ruuster-ai",
-    "companyName": "Ruuster",
-    "companyCategory": "AI Real Estate Intelligence",
+    "companyName": "Verastra",
+    "companyCategory": "AI-Powered Cybersecurity & Threat Intelligence",
     "logoType": "ruuster",
-    "quote": "“UNIQUOVA transformed our vision into an iconic brand identity and platform that scaled user acquisition 300%.”",
-    "founderName": "Alexander Wright",
-    "founderRole": "Founder & CEO, Ruuster",
-    "founderAvatar": "/images/team/team-3.jpg",
+    "quote": "\"We built Verastra with one vision: making cybersecurity proactive, intelligent, and accessible through unified digital protection.\"",
+    "founderName": "Georgia Smith",
+    "founderRole": "Founder",
+    "founderAvatar": "/images/trusted_founders/avatar_1795883303962_0zl8s.webp",
     "projectLink": "/our-work",
-    "accentColor": "#F97316",
-    "metrics": [
-      {
-        "label": "Active Investors",
-        "value": "24,000+"
-      },
-      {
-        "label": "Conversion Lift",
-        "value": "+182%"
-      },
-      {
-        "label": "P95 Speed",
-        "value": "0.42s"
-      }
-    ],
-    "caseStudySummary": "Large-scale Manhattan billboard campaign, scalable Next.js cloud web application, design system, and multi-platform visual guidelines.",
+    "accentColor": "#7545F5",
+    "metrics": [],
+    "caseStudySummary": "Verastra brings AI-powered verification, intelligent threat monitoring, and proactive digital protection into one seamless experience.",
     "workImages": [
       {
         "id": "ruuster-w1",
         "companyName": "Ruuster",
-        "category": "Large-Format OOH",
-        "title": "Ruuster — Manhattan Building Billboard",
-        "image": "/images/selected_work/lHVy2gEqT4bpJpxQsWz3JpyIDI4_480.webp",
-        "caption": "Manhattan Billboard Campaign",
+        "category": "Website Design",
+        "title": "Verastra — Cybersecurity Website Experience",
+        "image": "/images/trusted_founders/deliverable_1795883303968_i8pqm.webp",
+        "caption": " AI-Powered Digital Protection",
         "quote": "“The towering Manhattan billboard campaign instantly drove enterprise credibility and institutional buy-in.”",
         "founderName": "Alexander Wright",
         "founderRole": "Founder & CEO, Ruuster",
@@ -534,10 +522,10 @@
       {
         "id": "ruuster-w2",
         "companyName": "Ruuster",
-        "category": "Cloud Web App",
-        "title": "Ruuster — AI Property Intelligence Platform",
-        "image": "/images/selected_work/it4cXk12EJX3M46FocEoA4IDN8_480.webp",
-        "caption": "Real-Time Valuation Engine",
+        "category": "SaaS Dashboard UI",
+        "title": "Verastra — AI Security Dashboard",
+        "image": "/images/trusted_founders/deliverable_1795883303970_mtm87.webp",
+        "caption": "Intelligent Threat Monitoring",
         "quote": "“Our web platform processes millions of residential listings in real time with breathtaking performance.”",
         "founderName": "Alexander Wright",
         "founderRole": "Founder & CEO, Ruuster",
@@ -561,10 +549,10 @@
       {
         "id": "ruuster-w3",
         "companyName": "Ruuster",
-        "category": "Urban OOH Advertising",
-        "title": "Ruuster — Transit Hub Display Series",
-        "image": "/images/selected_work/2QlElFBnG4q7Qn7iIoRrvaKfE_480.webp",
-        "caption": "Transit Hub Billboard Series",
+        "category": "Cybersecurity UI",
+        "title": "Verastra — Threat Intelligence Interface",
+        "image": "/images/trusted_founders/deliverable_1795883377777_p2pei.webp",
+        "caption": "Real-Time Security Insights",
         "quote": "“Striking visuals that cut through the noise of urban commuter hubs and generated record app signups.”",
         "founderName": "Alexander Wright",
         "founderRole": "Founder & CEO, Ruuster",
@@ -590,7 +578,7 @@
         "companyName": "Ruuster",
         "category": "Fintech Interface",
         "title": "Ruuster — Mobile Investor Portal",
-        "image": "/images/selected_work/7FldzCFmPc3PkirvuWP1hV6M_480.webp",
+        "image": "/images/trusted_founders/deliverable_1795883303974_9dyps.webp",
         "caption": "Mobile Investment App UI",
         "quote": "“Sleek holographic card architecture and fluid interactions that our high-net-worth clients praise daily.”",
         "founderName": "Alexander Wright",
@@ -615,12 +603,12 @@
     ],
     "col1Items": [
       {
-        "id": "ruuster-c1-1",
+        "id": "ruuster-w1",
         "companyName": "Ruuster",
-        "category": "Large-Format OOH",
-        "title": "Ruuster — Manhattan Building Billboard",
-        "image": "/images/selected_work/lHVy2gEqT4bpJpxQsWz3JpyIDI4_480.webp",
-        "caption": "Manhattan Billboard Campaign",
+        "category": "Website Design",
+        "title": "Verastra — Cybersecurity Website Experience",
+        "image": "/images/trusted_founders/deliverable_1795883303968_i8pqm.webp",
+        "caption": " AI-Powered Digital Protection",
         "quote": "“The towering Manhattan billboard campaign instantly drove enterprise credibility and institutional buy-in.”",
         "founderName": "Alexander Wright",
         "founderRole": "Founder & CEO, Ruuster",
@@ -642,39 +630,12 @@
         "projectLink": "/our-work"
       },
       {
-        "id": "ruuster-c1-2",
+        "id": "ruuster-w3",
         "companyName": "Ruuster",
-        "category": "Cloud Web App",
-        "title": "Ruuster — AI Property Intelligence Platform",
-        "image": "/images/selected_work/it4cXk12EJX3M46FocEoA4IDN8_480.webp",
-        "caption": "Real-Time Valuation Engine",
-        "quote": "“Our web platform processes millions of residential listings in real time with breathtaking performance.”",
-        "founderName": "Alexander Wright",
-        "founderRole": "Founder & CEO, Ruuster",
-        "metrics": [
-          {
-            "label": "Query Speed",
-            "value": "0.42s"
-          },
-          {
-            "label": "Listings Synced",
-            "value": "3.2M"
-          },
-          {
-            "label": "User Retention",
-            "value": "91.4%"
-          }
-        ],
-        "summary": "High-concurrency React & Next.js cloud portal with geospatial predictive yield mapping.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "ruuster-c1-3",
-        "companyName": "Ruuster",
-        "category": "Urban OOH Advertising",
-        "title": "Ruuster — Transit Hub Display Series",
-        "image": "/images/selected_work/2QlElFBnG4q7Qn7iIoRrvaKfE_480.webp",
-        "caption": "Transit Hub Billboard Series",
+        "category": "Cybersecurity UI",
+        "title": "Verastra — Threat Intelligence Interface",
+        "image": "/images/trusted_founders/deliverable_1795883377777_p2pei.webp",
+        "caption": "Real-Time Security Insights",
         "quote": "“Striking visuals that cut through the noise of urban commuter hubs and generated record app signups.”",
         "founderName": "Alexander Wright",
         "founderRole": "Founder & CEO, Ruuster",
@@ -698,11 +659,38 @@
     ],
     "col2Items": [
       {
-        "id": "ruuster-c2-1",
+        "id": "ruuster-w2",
+        "companyName": "Ruuster",
+        "category": "SaaS Dashboard UI",
+        "title": "Verastra — AI Security Dashboard",
+        "image": "/images/trusted_founders/deliverable_1795883303970_mtm87.webp",
+        "caption": "Intelligent Threat Monitoring",
+        "quote": "“Our web platform processes millions of residential listings in real time with breathtaking performance.”",
+        "founderName": "Alexander Wright",
+        "founderRole": "Founder & CEO, Ruuster",
+        "metrics": [
+          {
+            "label": "Query Speed",
+            "value": "0.42s"
+          },
+          {
+            "label": "Listings Synced",
+            "value": "3.2M"
+          },
+          {
+            "label": "User Retention",
+            "value": "91.4%"
+          }
+        ],
+        "summary": "High-concurrency React & Next.js cloud portal with geospatial predictive yield mapping.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "ruuster-w4",
         "companyName": "Ruuster",
         "category": "Fintech Interface",
         "title": "Ruuster — Mobile Investor Portal",
-        "image": "/images/selected_work/7FldzCFmPc3PkirvuWP1hV6M_480.webp",
+        "image": "/images/trusted_founders/deliverable_1795883303974_9dyps.webp",
         "caption": "Mobile Investment App UI",
         "quote": "“Sleek holographic card architecture and fluid interactions that our high-net-worth clients praise daily.”",
         "founderName": "Alexander Wright",
@@ -723,64 +711,11 @@
         ],
         "summary": "Native mobile wallet and fractional real estate trading UI with instant ACH settlement.",
         "projectLink": "/our-work"
-      },
-      {
-        "id": "ruuster-c2-2",
-        "companyName": "Ruuster",
-        "category": "Investor Decks",
-        "title": "Ruuster — Institutional LP Deck Architecture",
-        "image": "/images/selected_work/lHVy2gEqT4bpJpxQsWz3JpyIDI4_480.webp",
-        "caption": "Institutional Fund Presentation",
-        "quote": "“The decks and visual identity engineered by UNIQOVA allowed us to raise our institutional round ahead of schedule.”",
-        "founderName": "Alexander Wright",
-        "founderRole": "Founder & CEO, Ruuster",
-        "metrics": [
-          {
-            "label": "Capital Raised",
-            "value": "$18.5M"
-          },
-          {
-            "label": "LP Commitments",
-            "value": "100%"
-          },
-          {
-            "label": "Due Diligence",
-            "value": "12 Days"
-          }
-        ],
-        "summary": "Institutional investor presentations, interactive financial models, and executive summary materials.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "ruuster-c2-3",
-        "companyName": "Ruuster",
-        "category": "Geospatial Analytics",
-        "title": "Ruuster — High-Yield Property Heatmap",
-        "image": "/images/selected_work/it4cXk12EJX3M46FocEoA4IDN8_480.webp",
-        "caption": "High-Yield Geospatial Heatmap",
-        "quote": "“Real-time predictive yield heatmaps gave retail investors institutional-grade data at their fingertips.”",
-        "founderName": "Alexander Wright",
-        "founderRole": "Founder & CEO, Ruuster",
-        "metrics": [
-          {
-            "label": "Yield Accuracy",
-            "value": "98.7%"
-          },
-          {
-            "label": "Transactions",
-            "value": "$120M+"
-          },
-          {
-            "label": "User NPS",
-            "value": "93.4"
-          }
-        ],
-        "summary": "Web-based geospatial valuation engine powered by deep learning predictive rent algorithms.",
-        "projectLink": "/our-work"
       }
     ],
     "order": 3,
-    "featured": true
+    "featured": true,
+    "hideCompanyName": true
   },
   {
     "id": "euroteam-logistics",

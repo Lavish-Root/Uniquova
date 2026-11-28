@@ -35,10 +35,11 @@ export interface BrandWorkItem {
 
 export interface FounderStory {
   id: string;
-  companyName: string;
+  companyName?: string;
   companyCategory: string;
   logoType?: "megahr" | "913" | "ruuster" | "euroteam" | "needle" | "outset" | "custom";
   customLogoUrl?: string;
+  hideCompanyName?: boolean;
   quote: string;
   founderName: string;
   founderRole: string;
@@ -1303,7 +1304,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
   const containerRef = useRef<HTMLDivElement>(null);
   const bentoGridRef = useRef<HTMLDivElement>(null);
 
-  // Fetch dynamic founder stories from CMS API with session cache
+  // Fetch dynamic founder stories from CMS API with session cache & real-time sync
   useEffect(() => {
     try {
       const cached = sessionStorage.getItem("uniquova_founders_v1");
@@ -1317,21 +1318,38 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
       // Ignore
     }
 
-    fetch(`/api/trusted-founders?t=${Date.now()}`, { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.stories) && data.stories.length > 0) {
-          setStories(data.stories);
-          try {
-            sessionStorage.setItem("uniquova_founders_v1", JSON.stringify(data.stories));
-          } catch {
-            // Ignore
+    const loadFounders = () => {
+      fetch(`/api/trusted-founders?t=${Date.now()}`, { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.stories) && data.stories.length > 0) {
+            setStories(data.stories);
+            try {
+              sessionStorage.setItem("uniquova_founders_v1", JSON.stringify(data.stories));
+            } catch {
+              // Ignore
+            }
           }
-        }
-      })
-      .catch(() => {
-        // Keep fallback
-      });
+        })
+        .catch(() => {
+          // Keep fallback
+        });
+    };
+
+    loadFounders();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "uniquova_founders_sync") loadFounders();
+    };
+    window.addEventListener("foundersUpdated", loadFounders);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", loadFounders);
+
+    return () => {
+      window.removeEventListener("foundersUpdated", loadFounders);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", loadFounders);
+    };
   }, []);
 
   const total = stories.length;
@@ -1419,96 +1437,6 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
     mouseY.set(0);
   };
 
-  const renderCompanyLogo = (story: FounderStory) => {
-    if (story.customLogoUrl) {
-      return (
-        <div className="flex items-center gap-2.5">
-          <img
-            src={story.customLogoUrl}
-            alt={story.companyName}
-            className="h-7 w-auto object-contain max-w-[140px]"
-          />
-          <span className="font-extrabold text-2xl text-dark tracking-tight">{story.companyName}</span>
-        </div>
-      );
-    }
-    if (story.logoType === "megahr") {
-      return (
-        <div className="flex items-center gap-2.5">
-          <div className="w-5 h-5 grid grid-cols-2 gap-0.5">
-            <div className="w-2 h-2 bg-dark rounded-[1px]" />
-            <div className="w-2 h-2 bg-dark rounded-[1px]" />
-            <div className="w-2 h-2 bg-dark rounded-[1px]" />
-            <div className="w-2 h-2 bg-primary rounded-[1px]" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">MegaHR</span>
-        </div>
-      );
-    }
-    if (story.logoType === "913") {
-      return (
-        <div className="flex items-center gap-2.5">
-          <div className="relative w-5 h-5 flex items-center justify-center">
-            <div className="w-4 h-4 rounded-full border-2 border-dashed border-primary animate-spin-slow" />
-            <div className="w-1.5 h-1.5 rounded-full bg-primary absolute" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">913.ai</span>
-        </div>
-      );
-    }
-    if (story.logoType === "ruuster") {
-      return (
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-[#F97316] rounded-sm rotate-45 flex items-center justify-center">
-            <div className="w-1.5 h-1.5 bg-white rounded-full" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Ruuster</span>
-        </div>
-      );
-    }
-    if (story.logoType === "euroteam") {
-      return (
-        <div className="flex items-center gap-2">
-          <div className="w-4.5 h-4.5 rounded-full bg-[#10B981] flex items-center justify-center text-white text-[10px] font-black">
-            E
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Euroteam</span>
-        </div>
-      );
-    }
-    if (story.logoType === "needle") {
-      return (
-        <div className="flex items-center gap-2.5">
-          <div className="w-4.5 h-4.5 rounded-full bg-primary flex items-center justify-center">
-            <div className="w-1.5 h-1.5 rounded-full bg-white" />
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Needle</span>
-        </div>
-      );
-    }
-    if (story.logoType === "outset") {
-      return (
-        <div className="flex items-center gap-2">
-          <div className="px-1.5 py-0.5 rounded bg-[#1C593F] text-white text-[10px] font-black tracking-widest uppercase">
-            OUTSET
-          </div>
-          <span className="font-extrabold text-2xl text-dark tracking-tight">Outset Law</span>
-        </div>
-      );
-    }
-    return (
-      <div className="flex items-center gap-2">
-        <div
-          className="px-2 py-0.5 rounded text-white text-[10px] font-black tracking-widest uppercase"
-          style={{ backgroundColor: story.accentColor || "#7545F5" }}
-        >
-          {story.companyName.substring(0, 6).toUpperCase()}
-        </div>
-        <span className="font-extrabold text-2xl text-dark tracking-tight">{story.companyName}</span>
-      </div>
-    );
-  };
-
   return (
     <section
       id="trusted-by"
@@ -1517,7 +1445,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
       className="py-12 sm:py-16 lg:py-20 bg-[#FAF9FF] relative overflow-hidden will-change-transform"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="text-center mb-6 sm:mb-8 lg:mb-10 will-change-transform">
           <motion.h2
@@ -1567,28 +1495,34 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
           <div className="absolute -bottom-28 -left-28 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
-            
+
             {/* ====================================================
                 LEFT COLUMN: Brand Owner, Logo, Quote, & Controls
                ==================================================== */}
             <div className="lg:col-span-5 flex flex-col justify-between h-full min-h-[300px] sm:min-h-[340px] lg:min-h-[390px]">
-              
-              {/* Top Row: Company Logo & Interactive Navigation "< >" */}
+
+              {/* Top Row: Company Name (from CMS) & Navigation Controls */}
               <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+                {/* Top-Left: Company Name added in CMS */}
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={`logo-${current.id}`}
-                    initial={{ opacity: 0, y: -8 }}
+                    key={`name-${current.id}`}
+                    initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 8 }}
+                    exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.25 }}
+                    className="flex items-center"
                   >
-                    {renderCompanyLogo(current)}
+                    {current.companyName && (
+                      <span className="font-extrabold text-2xl sm:text-3xl text-dark tracking-tight">
+                        {current.companyName}
+                      </span>
+                    )}
                   </motion.div>
                 </AnimatePresence>
 
                 {/* Circular Navigation Buttons: "<" (White) & ">" (Electric Purple) */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={prevSlide}
                     aria-label="Previous Brand"
@@ -1650,13 +1584,13 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                     <div className="text-xs sm:text-sm text-dark-muted font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
                       <span>{current.founderRole}</span>
                       <span className="text-dark-muted/40">·</span>
-                      <button
-                        onClick={() => setSelectedStoryModal(current)}
+                      <Link
+                        href={current.projectLink || "/our-work"}
                         className="text-primary font-bold hover:text-primary-dark transition-colors underline underline-offset-4 decoration-primary/40 hover:decoration-primary inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>See the project</span>
                         <ArrowRight className="w-3 h-3 inline-block" />
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </motion.div>
@@ -1721,10 +1655,10 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                           : (current.workImages || []).filter((_, i) => i % 2 === 0);
                         const finalCol1 = col1.length > 0 ? col1 : (current.workImages || []);
                         return [...finalCol1, ...finalCol1].map((item, idx) => (
-                          <div
+                          <Link
                             key={`${item.id}-c1-${idx}`}
-                            onClick={() => setSelectedStoryModal(item)}
-                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#0A0910] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0"
+                            href={item.projectLink || "/our-work"}
+                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#0A0910] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
                           >
                             <img
                               src={item.image}
@@ -1733,7 +1667,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                               loading="lazy"
                             />
                             <div className="absolute inset-0 rounded-[inherit] border border-white/10 pointer-events-none" />
-                          </div>
+                          </Link>
                         ));
                       })()}
                     </div>
@@ -1751,10 +1685,10 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                           : (current.workImages || []);
                         const finalCol2 = col2.length > 0 ? col2 : fallbackCol1;
                         return [...finalCol2, ...finalCol2].map((item, idx) => (
-                          <div
+                          <Link
                             key={`${item.id}-c2-${idx}`}
-                            onClick={() => setSelectedStoryModal(item)}
-                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#16151E] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0"
+                            href={item.projectLink || "/our-work"}
+                            className="group/card relative h-[180px] sm:h-[200px] lg:h-[210px] w-full rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#16151E] border border-primary/20 hover:border-primary/60 shadow-[0_8px_24px_rgba(21,19,35,0.12)] hover:shadow-glow-sm cursor-pointer transition-all duration-300 ease-out shrink-0 block"
                           >
                             <img
                               src={item.image}
@@ -1763,7 +1697,7 @@ export default function TrustedByCompanies({ onOpenContact }: TrustedByCompanies
                               loading="lazy"
                             />
                             <div className="absolute inset-0 rounded-[inherit] border border-white/10 pointer-events-none" />
-                          </div>
+                          </Link>
                         ));
                       })()}
                     </div>

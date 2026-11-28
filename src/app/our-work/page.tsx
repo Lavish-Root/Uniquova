@@ -7,12 +7,12 @@ import { getBreadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Case Studies & Portfolio — Proven Client Growth",
   description:
-    "Explore UNIQOVA's client case studies. Documented results in Amazon marketplace growth, headless e-commerce engineering, mobile applications, and brand identities.",
+    "Explore UNIQUOVA's client case studies. Documented results in Amazon marketplace growth, headless e-commerce engineering, mobile applications, and brand identities.",
   alternates: {
     canonical: "/our-work",
   },
   openGraph: {
-    title: "Client Case Studies & Portfolio — UNIQOVA",
+    title: "Client Case Studies & Portfolio — UNIQUOVA",
     description:
       "Proven commercial growth: +182% e-commerce revenue, 100/100 Lighthouse performance, and iconic brand launches.",
     url: "https://uniquova.com/our-work",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Case Studies & Portfolio — UNIQOVA",
+    title: "Case Studies & Portfolio — UNIQUOVA",
     description: "Verified results: E-commerce scaling, web development, mobile apps, and branding.",
     images: ["/images/our_work_hero_bg.jpg?v=4"],
   },

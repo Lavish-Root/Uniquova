@@ -1,4 +1,4 @@
-# UNIQOVA — 20-Topic SEO Content Strategy & Editorial Roadmap
+# UNIQUOVA — 20-Topic SEO Content Strategy & Editorial Roadmap
 
 **Target Market:** India & International E-commerce / Tech Hubs  
 **Focus Areas:** Amazon Seller Growth, Flipkart Scale, Marketplace Advertising, Listing Optimization, Modern Web Engineering, Brand Strategy.  
@@ -11,7 +11,7 @@
 ### Topic 1: How to Win and Defend the Amazon Buy Box in 2026
 - **Target Keyword:** win Amazon Buy Box 2026
 - **Search Intent:** Informational / Commercial Investigation
-- **SEO Title:** How to Win and Defend the Amazon Buy Box in 2026 | UNIQOVA Guide
+- **SEO Title:** How to Win and Defend the Amazon Buy Box in 2026 | UNIQUOVA Guide
 - **Meta Description:** Master the Amazon Buy Box algorithm in 2026. Discover pricing strategies, FBA vs FBM impact, account health metrics, and automated repricing best practices.
 - **Suggested URL:** `/blog/how-to-win-amazon-buy-box`
 - **H1:** The Definitive Guide to Winning and Defending the Amazon Buy Box in 2026
@@ -28,7 +28,7 @@
 ### Topic 2: Amazon A+ Content (EBC): Complete Design & Conversion Optimization Guide
 - **Target Keyword:** Amazon A+ content design guide
 - **Search Intent:** Informational / Commercial
-- **SEO Title:** Amazon A+ Content (EBC) Design Guide: Boost Conversions by 30%+ | UNIQOVA
+- **SEO Title:** Amazon A+ Content (EBC) Design Guide: Boost Conversions by 30%+ | UNIQUOVA
 - **Meta Description:** Learn how premium Amazon A+ Content and Brand Story modules dramatically increase sales conversion rates and lower returns on Amazon India and worldwide.
 - **Suggested URL:** `/blog/amazon-a-plus-content-design-guide`
 - **H1:** Mastering Amazon A+ Content: Design Frameworks that Lift Conversions by 30%+
@@ -63,7 +63,7 @@
 ### Topic 4: Scaling on Flipkart: From Bronze to Gold Seller Tier in 90 Days
 - **Target Keyword:** Flipkart seller tier upgrade guide
 - **Search Intent:** Informational / Practical Growth
-- **SEO Title:** How to Upgrade from Bronze to Gold Seller Tier on Flipkart | UNIQOVA
+- **SEO Title:** How to Upgrade from Bronze to Gold Seller Tier on Flipkart | UNIQUOVA
 - **Meta Description:** Step-by-step roadmap to climb Flipkart's seller tiers (Bronze, Silver, Gold). Lower commission fees, higher product visibility, and priority support.
 - **Suggested URL:** `/blog/flipkart-seller-tier-upgrade-guide`
 - **H1:** Scaling on Flipkart: How to Reach Gold Seller Tier in Under 90 Days
@@ -99,7 +99,7 @@
 ### Topic 6: How to Reduce Amazon ACoS Without Killing Sales Velocity
 - **Target Keyword:** reduce Amazon ACoS without losing sales
 - **Search Intent:** Commercial / Problem-Solving
-- **SEO Title:** How to Lower Amazon ACoS While Scaling Revenue | UNIQOVA Guide
+- **SEO Title:** How to Lower Amazon ACoS While Scaling Revenue | UNIQUOVA Guide
 - **Meta Description:** Proven strategies to bring down Amazon ACoS and TACoS. Keyword negative matching, bid dayparting, campaign restructuring, and high-converting listing synergy.
 - **Suggested URL:** `/blog/reduce-amazon-acos-without-killing-sales`
 - **H1:** How to Lower Amazon Advertising Cost of Sales (ACoS) While Growing Revenue
@@ -296,7 +296,7 @@
 ### Topic 17: The Anatomy of a High-Converting Brand Identity: Beyond Just a Logo
 - **Target Keyword:** brand identity design process India
 - **Search Intent:** Informational / Strategic
-- **SEO Title:** The Anatomy of a High-Converting Brand Identity | UNIQOVA Guide
+- **SEO Title:** The Anatomy of a High-Converting Brand Identity | UNIQUOVA Guide
 - **Meta Description:** Why a logo is only 10% of your brand. Explore typography systems, color psychology, brand positioning, and visual design guidelines that drive customer loyalty.
 - **Suggested URL:** `/blog/high-converting-brand-identity-guide`
 - **H1:** Building an Iconic Brand Identity: Why Strategic Branding Transcends a Pretty Logo

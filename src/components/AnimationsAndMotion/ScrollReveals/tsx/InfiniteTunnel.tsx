@@ -13,20 +13,21 @@ export interface TunnelWorkItem {
   image: string;
   domainLink: string;
   tagline?: string;
+  order?: number;
 }
 
 interface InfiniteTunnelProps {
   items?: TunnelWorkItem[];
 }
 
-const DEFAULT_WORK_ITEMS: TunnelWorkItem[] = [
+export const DEFAULT_WORK_ITEMS: TunnelWorkItem[] = [
   {
     id: "ecommerce-work",
     title: "Apex Direct — D2C & Marketplace Store",
     domain: "E-commerce Solutions",
     tagline: "Amazon & Flipkart Multi-Channel Growth",
     image: "/images/portfolio/apex_ecommerce.jpg",
-    domainLink: "/services/ecommerce",
+    domainLink: "/our-work",
   },
   {
     id: "web-dev-work",
@@ -34,7 +35,7 @@ const DEFAULT_WORK_ITEMS: TunnelWorkItem[] = [
     domain: "Website Development",
     tagline: "Next.js Production Architecture & UI/UX",
     image: "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_480.webp",
-    domainLink: "/services/web-development",
+    domainLink: "/our-work",
   },
   {
     id: "app-dev-work",
@@ -42,7 +43,7 @@ const DEFAULT_WORK_ITEMS: TunnelWorkItem[] = [
     domain: "App Development",
     tagline: "Native 60fps Mobile Performance & Telehealth",
     image: "/images/selected_work/7FldzCFmPc3PkirvuWP1hV6M_480.webp",
-    domainLink: "/services/app-development",
+    domainLink: "/our-work",
   },
   {
     id: "branding-work",
@@ -50,7 +51,7 @@ const DEFAULT_WORK_ITEMS: TunnelWorkItem[] = [
     domain: "Branding & Identity",
     tagline: "Visual Identity, Design Tokens & Guidelines",
     image: "/images/selected_work/HAegA2N4CzuRhh4T7urCIBx84M_480.webp",
-    domainLink: "/services/branding",
+    domainLink: "/our-work",
   },
   {
     id: "graphic-design-work",
@@ -58,7 +59,7 @@ const DEFAULT_WORK_ITEMS: TunnelWorkItem[] = [
     domain: "Graphic Designing",
     tagline: "High-CTR Ads, 3D Mockups & Social Creatives",
     image: "/images/selected_work/AqzNoOtPPVkoo2wVZLMef3uhL8o_480.webp",
-    domainLink: "/services/graphic-design",
+    domainLink: "/our-work",
   },
 ];
 
@@ -115,29 +116,21 @@ function TunnelCard({
       }}
       className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8 select-none"
     >
-      {/* Clickable Image Showcase Card - Redirects directly to the domain work page */}
+      {/* Clickable Image Showcase Card - Redirects directly to our work page */}
       <Link
-        href={item.domainLink}
+        href="/our-work"
         className="group relative w-full max-w-3xl sm:max-w-4xl h-[320px] sm:h-[400px] md:h-[460px] lg:h-[500px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-white shadow-[0_20px_60px_rgba(117,69,245,0.16)] border-2 border-white/80 hover:border-primary/50 transition-all duration-300 cursor-pointer block transform-gpu"
       >
         {/* Full Showcase Deliverable Image */}
         <img
           src={item.image}
-          alt={`${item.title} — ${item.domain}`}
+          alt={item.title ? `${item.title} — ${item.domain}` : "Featured Work"}
           className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500 ease-out"
           loading="lazy"
         />
 
-        {/* Subtle Top Gradient for Badge & Arrow Contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent pointer-events-none" />
-
-        {/* Top-Left: Domain Branding Badge */}
-        <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-primary text-xs sm:text-sm font-black shadow-md border border-white/50">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span>{item.domain}</span>
-          </span>
-        </div>
+        {/* Subtle Top Gradient for Arrow Contrast */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-transparent pointer-events-none" />
 
         {/* Top-Right: Brand Lavender ↗ Circular Redirect Button */}
         <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-20">
@@ -240,7 +233,7 @@ export default function InfiniteTunnel({
               key={item.id}
               item={item}
               index={idx}
-              total={items.length}
+              total={Math.max(items.length, 1)}
               smoothProgress={smoothProgress}
             />
           ))}

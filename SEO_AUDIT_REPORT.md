@@ -1,4 +1,4 @@
-# UNIQOVA — Comprehensive Technical & Content SEO Audit Report
+# UNIQUOVA — Comprehensive Technical & Content SEO Audit Report
 
 **Date of Audit:** November 16, 2026  
 **Audited Domain:** `https://uniquova.com`  
@@ -42,7 +42,7 @@ This audit covers the full codebase, routing structure, rendering patterns, meta
 #### [CRITICAL] Issue A-2: Complete Absence of JSON-LD Structured Data
 - **File(s) Affected:** Entire project (`src/app/layout.tsx`, all route files)
 - **Finding:** Zero `application/ld+json` schema scripts existed in the codebase.
-- **Impact:** Search engines cannot recognize UNIQOVA as a verified `Organization` or `ProfessionalService`, cannot parse individual `Service` offerings, cannot render `FAQPage` rich accordion snippets in SERPs, and cannot construct `BreadcrumbList` breadcrumbs.
+- **Impact:** Search engines cannot recognize UNIQUOVA as a verified `Organization` or `ProfessionalService`, cannot parse individual `Service` offerings, cannot render `FAQPage` rich accordion snippets in SERPs, and cannot construct `BreadcrumbList` breadcrumbs.
 - **Classification:** **Critical**
 - **Action Plan:** Implement schema generators for `Organization`, `WebSite`, `ProfessionalService`, `Service`, `FAQPage`, and `BreadcrumbList`.
 

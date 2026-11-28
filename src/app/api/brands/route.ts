@@ -16,7 +16,7 @@ const BRANDS_FILE = path.join(process.cwd(), "src", "data", "brands.json");
 const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
 async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQOVA_ADMIN_2026";
+  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
   try {
     const data = await fs.readFile(CONFIG_FILE, "utf-8");
     const config = JSON.parse(data);

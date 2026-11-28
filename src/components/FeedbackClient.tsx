@@ -105,7 +105,7 @@ export default function FeedbackClient() {
     setFormData((prev) => ({ ...prev, avatar: "" }));
   };
 
-  // Auto-fill from query params if UNIQOVA sent a direct link (e.g. ?code=UNIQOVA2026&service=Website+Development)
+  // Auto-fill from query params if UNIQUOVA sent a direct link (e.g. ?code=UNIQUOVA2026&service=Website+Development)
   useEffect(() => {
     const serviceParam = searchParams.get("service");
     const nameParam = searchParams.get("name");
@@ -469,7 +469,7 @@ export default function FeedbackClient() {
                     </div>
 
                     <p className="text-dark/90 font-normal text-sm leading-relaxed mb-4 italic">
-                      &ldquo;{formData.quote.trim() || "Your testimonial quote will be showcased here on UNIQOVA's verified client wall..."}&rdquo;
+                      &ldquo;{formData.quote.trim() || "Your testimonial quote will be showcased here on UNIQUOVA's verified client wall..."}&rdquo;
                     </p>
                   </div>
 
