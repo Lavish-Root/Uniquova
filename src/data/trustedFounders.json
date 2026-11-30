@@ -1631,5 +1631,190 @@
     ],
     "order": 6,
     "featured": true
+  },
+  {
+    "id": "founder-1796053123285",
+    "companyName": "PraanSewa",
+    "companyCategory": "Medtech and Healthcare",
+    "logoType": "custom",
+    "customLogoUrl": "/images/trusted_founders/logo_1796053123316_sttv1.png",
+    "hideCompanyName": false,
+    "quote": "\"Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.\"",
+    "founderName": "Silvia Clinton",
+    "founderRole": "Co-Founder & CTO",
+    "founderAvatar": "/images/trusted_founders/avatar_1796053123301_o31wl.webp",
+    "projectLink": "/our-work",
+    "accentColor": "#10B981",
+    "metrics": [
+      {
+        "label": "Growth Velocity",
+        "value": "+140%"
+      },
+      {
+        "label": "Brand Recall",
+        "value": "98.4%"
+      }
+    ],
+    "caseStudySummary": "UNIQUOVA transformed our vision into a meaningful healthcare experience, making quality medical support more accessible, simple, and inclusive for rural communities.",
+    "workImages": [
+      {
+        "id": "work-1796052537760-1",
+        "companyName": "PraanSewa",
+        "category": "Web & UI/UX",
+        "title": "Web Design",
+        "image": "/images/trusted_founders/deliverable_1796053123322_4etam.webp",
+        "caption": "Digital Experience Architecture",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Efficiency",
+            "value": "+85%"
+          }
+        ],
+        "summary": "Modern web architecture and UI component library.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "work-1796052537760-2",
+        "companyName": "PraanSewa",
+        "category": "Brand Identity",
+        "title": "Visual Design Tokens",
+        "image": "/images/trusted_founders/deliverable_1796053123331_kk6ge.webp",
+        "caption": "Design System & Guidelines",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Consistency",
+            "value": "100%"
+          }
+        ],
+        "summary": "Complete visual identity and design tokens.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "work-1796053036995-3",
+        "companyName": "PraanSewa",
+        "category": "Brand Deliverable",
+        "title": "PraanSewa Deliverable 3",
+        "image": "/images/trusted_founders/deliverable_1796053123338_5fxqx.webp",
+        "caption": "Showcase Deliverable",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Impact",
+            "value": "+100%"
+          }
+        ],
+        "summary": "High-resolution production deliverable showcase.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "work-1796053051377-4",
+        "companyName": "PraanSewa",
+        "category": "Brand Deliverable",
+        "title": "PraanSewa Deliverable 4",
+        "image": "/images/trusted_founders/deliverable_1796053123344_je4rx.webp",
+        "caption": "Showcase Deliverable",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Impact",
+            "value": "+100%"
+          }
+        ],
+        "summary": "High-resolution production deliverable showcase.",
+        "projectLink": "/our-work"
+      }
+    ],
+    "col1Items": [
+      {
+        "id": "work-1796052537760-1",
+        "companyName": "PraanSewa",
+        "category": "Web & UI/UX",
+        "title": "Web Design",
+        "image": "/images/trusted_founders/deliverable_1796053123322_4etam.webp",
+        "caption": "Digital Experience Architecture",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Efficiency",
+            "value": "+85%"
+          }
+        ],
+        "summary": "Modern web architecture and UI component library.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "work-1796053036995-3",
+        "companyName": "PraanSewa",
+        "category": "Brand Deliverable",
+        "title": "PraanSewa Deliverable 3",
+        "image": "/images/trusted_founders/deliverable_1796053123338_5fxqx.webp",
+        "caption": "Showcase Deliverable",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Impact",
+            "value": "+100%"
+          }
+        ],
+        "summary": "High-resolution production deliverable showcase.",
+        "projectLink": "/our-work"
+      }
+    ],
+    "col2Items": [
+      {
+        "id": "work-1796052537760-2",
+        "companyName": "PraanSewa",
+        "category": "Brand Identity",
+        "title": "Visual Design Tokens",
+        "image": "/images/trusted_founders/deliverable_1796053123331_kk6ge.webp",
+        "caption": "Design System & Guidelines",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Consistency",
+            "value": "100%"
+          }
+        ],
+        "summary": "Complete visual identity and design tokens.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "work-1796053051377-4",
+        "companyName": "PraanSewa",
+        "category": "Brand Deliverable",
+        "title": "PraanSewa Deliverable 4",
+        "image": "/images/trusted_founders/deliverable_1796053123344_je4rx.webp",
+        "caption": "Showcase Deliverable",
+        "quote": "Praan Sewa is more than a healthcare platform; it's a meaningful step towards making quality healthcare accessible to everyone.",
+        "founderName": "Silvia Clinton",
+        "founderRole": "Co-Founder & CTO",
+        "metrics": [
+          {
+            "label": "Impact",
+            "value": "+100%"
+          }
+        ],
+        "summary": "High-resolution production deliverable showcase.",
+        "projectLink": "/our-work"
+      }
+    ],
+    "order": 7,
+    "featured": true
   }
 ]

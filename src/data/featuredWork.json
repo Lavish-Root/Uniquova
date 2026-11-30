@@ -45,12 +45,21 @@
     "order": 5
   },
   {
+    "id": "featured-1796053500544",
+    "title": "Web Development",
+    "domain": "Website Development",
+    "tagline": "High-Performance MERN Architecture",
+    "image": "/images/portfolio/featured_work_1796053620418_mxa1a.webp",
+    "domainLink": "/our-work",
+    "order": 6
+  },
+  {
     "id": "branding-work",
     "title": "MegaHR — Metro Takeover Brand System",
     "domain": "Branding & Identity",
     "tagline": "Visual Identity, Design Tokens & Guidelines",
     "image": "/images/portfolio/featured_work_1795863972366_7q5lc.webp",
     "domainLink": "/our-work",
-    "order": 6
+    "order": 7
   }
 ]

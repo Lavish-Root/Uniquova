@@ -1,5 +1,54 @@
 [
   {
+    "id": "proj_1796049329232_esgl8",
+    "title": "Praan Sewa — AI-Powered Rural Healthcare & Telemedicine Platform",
+    "serviceCategory": "Web Development",
+    "client": "PraanSewa",
+    "description": "Praan Sewa is an AI-powered healthcare platform developed by UNIQ UOVA, designed to make quality healthcare more accessible to rural and underserved communities. It connects patients with healthcare support through smart symptom assistance, multilingual interaction, and digital consultations.\n\nBy combining AI-driven guidance, location-based healthcare discovery, and doctor-in-the-loop support, Praan Sewa brings accessible, inclusive, and patient-focused healthcare closer to everyone.",
+    "vercelUrl": "",
+    "githubUrl": "",
+    "mediaType": "image",
+    "mediaUrl": "/images/portfolio/media_1796051082839_7ee9v.jpg",
+    "technologies": [
+      "React 19",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "Groq API",
+      "Google Gemini API",
+      "OpenStreetMap."
+    ],
+    "impact": "Bridging Rural Healthcare Gaps Through AI-Powered, Multilingual Telemedicine",
+    "metrics": [
+      {
+        "label": "Lighthouse Score",
+        "value": "99/100"
+      },
+      {
+        "label": "Page Transition",
+        "value": "0.6s"
+      },
+      {
+        "label": "Conversion Rate",
+        "value": "+3.8%"
+      }
+    ],
+    "featured": true,
+    "gallery": [
+      "/images/portfolio/deliverable_01_1796049329226_hn0r9.jpg",
+      "/images/portfolio/deliverable_03_1796049329227_vz6b7.jpg",
+      "/images/portfolio/deliverable_04_1796049329227_mquii.jpg",
+      "/images/portfolio/deliverable_05_1796049329227_fk7xq.jpg",
+      "/images/portfolio/deliverable_05_1796049986657_trryd.jpg",
+      "/images/portfolio/deliverable_06_1796049986659_0yqi8.jpg",
+      "/images/portfolio/deliverable_07_1796049986659_v9pbv.jpg",
+      "/images/portfolio/deliverable_08_1796049986660_v7qfs.jpg",
+      "/images/portfolio/deliverable_09_1796049986660_9fy2k.jpg",
+      "/images/portfolio/deliverable_10_1796049986661_5t9gt.jpg"
+    ],
+    "createdAt": "2026-11-30T14:35:29.232Z"
+  },
+  {
     "id": "proj_1795882484194_j1dnh",
     "title": "Verastra — AI-Powered Cybersecurity & Threat Intelligence Platform",
     "serviceCategory": "Mobile App Development",

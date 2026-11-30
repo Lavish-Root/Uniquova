@@ -123,7 +123,7 @@
       },
       {
         "label": "3D mockups",
-        "image": "/images/selected_work/gtavCMDLHB0d9ehFukQtVNbXeU_480.webp"
+        "image": "/images/services/tag_2_1796052092850_mfa1c.webp"
       },
       {
         "label": "Motion graphics",
@@ -135,7 +135,7 @@
       },
       {
         "label": "Marketing banners",
-        "image": "/images/selected_work/rLOEAajcxuoSByBHZOjxaMTnzA_480.webp"
+        "image": "/images/services/tag_5_1796052092867_xxpc4.webp"
       }
     ]
   },
@@ -171,6 +171,10 @@
       {
         "label": "Design systems",
         "image": "/images/services/tag_5_1795862641448_bifn5.webp"
+      },
+      {
+        "label": "Responsive UI",
+        "image": "/images/services/tag_6_1796051932614_mdjjj.webp"
       }
     ]
   }

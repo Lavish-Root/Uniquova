@@ -32,12 +32,20 @@
     "order": 4
   },
   {
+    "id": "showcase-1796052212497",
+    "title": "Mockup",
+    "src": "/images/selected_work/showcase_1796052212523_hfvvn.webp",
+    "alt": "Mockup",
+    "isVideo": false,
+    "order": 5
+  },
+  {
     "id": "showcase-1795881781497",
     "title": "v",
     "src": "/images/selected_work/showcase_1795885690304_bttf3.webp",
     "alt": "v",
     "isVideo": false,
-    "order": 5
+    "order": 6
   },
   {
     "id": "showcase-1795847912822",
@@ -45,7 +53,7 @@
     "src": "/images/selected_work/showcase_1795847912823_29wxy.webp",
     "alt": "sy2",
     "isVideo": false,
-    "order": 6
+    "order": 7
   },
   {
     "id": "showcase-1795700808835",
@@ -53,7 +61,7 @@
     "src": "/images/selected_work/showcase_showcase-1795700808835.webp",
     "alt": "vvv",
     "isVideo": false,
-    "order": 7
+    "order": 8
   },
   {
     "id": "showcase-1795700783375",
@@ -61,7 +69,7 @@
     "src": "/images/selected_work/showcase_1795885826054_s19pt.webp",
     "alt": "ddd",
     "isVideo": false,
-    "order": 8
+    "order": 9
   },
   {
     "id": "showcase-1795700824151",
@@ -69,6 +77,14 @@
     "src": "/images/selected_work/showcase_1795885734914_kbgjt.webp",
     "alt": "vvvv",
     "isVideo": false,
-    "order": 9
+    "order": 10
+  },
+  {
+    "id": "showcase-1796051232604",
+    "title": "Web Development",
+    "src": "/images/selected_work/showcase_1796051232605_1zesf.webp",
+    "alt": "Web Development",
+    "isVideo": false,
+    "order": 11
   }
 ]
