@@ -388,7 +388,7 @@ export default function WhyChooseUs() {
   });
 
   return (
-    <section className="pt-12 pb-6 sm:pt-16 sm:pb-8 lg:pt-28 lg:pb-10 bg-[#FAF9FF] relative overflow-hidden">
+    <section className="pt-12 pb-12 sm:pt-16 sm:pb-14 lg:pt-28 lg:pb-16 bg-[#FAF9FF] relative overflow-hidden">
       {/* Ambient background glows */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary-100/50 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-200/40 rounded-full blur-3xl pointer-events-none" />
