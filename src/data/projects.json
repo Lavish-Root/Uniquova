@@ -1,5 +1,81 @@
 [
   {
+    "id": "proj_1796058904615_5tyn9",
+    "title": "Checkmate – Protein Bar Packaging Design",
+    "serviceCategory": "Graphic Designing",
+    "client": "Checkmate",
+    "description": "Checkmate is a bold protein bar packaging concept combining chess-inspired branding, rich chocolate visuals, striking typography and premium packaging aesthetics. The design creates a memorable shelf presence while communicating energy, flavour and a modern lifestyle through creative visual storytelling.",
+    "vercelUrl": "",
+    "githubUrl": "",
+    "mediaType": "image",
+    "mediaUrl": "/images/portfolio/media_1796058904517_2qgtx.jpg",
+    "technologies": [],
+    "impact": "Proven Business Growth",
+    "metrics": [
+      {
+        "label": "Lighthouse Score",
+        "value": "99/100"
+      },
+      {
+        "label": "Page Transition",
+        "value": "0.6s"
+      },
+      {
+        "label": "Conversion Rate",
+        "value": "+3.8%"
+      }
+    ],
+    "featured": true,
+    "gallery": [
+      "/images/portfolio/deliverable_01_1796058904546_zlroj.jpg",
+      "/images/portfolio/deliverable_02_1796058904546_fw7h4.jpg",
+      "/images/portfolio/deliverable_03_1796058904547_06v1x.jpg",
+      "/images/portfolio/deliverable_04_1796058904547_qdlwt.jpg",
+      "/images/portfolio/deliverable_05_1796058904548_oioa1.jpg",
+      "/images/portfolio/deliverable_06_1796058904549_a2m84.jpg"
+    ],
+    "createdAt": "2026-11-30T17:15:04.615Z"
+  },
+  {
+    "id": "proj_1796057822759_u6ury",
+    "title": "BRAINO Crispy Puffs — Zombie Snack Packaging & Campaign",
+    "serviceCategory": "Graphic Designing",
+    "client": "BRAINO — Concept Snack Brand",
+    "description": "BRAINO Crispy Puffs is a playful snack packaging concept featuring quirky zombie characters, bold typography and vibrant flavour-driven colours. Combining comic-inspired illustrations, slime-style graphics and realistic mockups, it creates an energetic, eye-catching identity designed to stand out on shelves.",
+    "vercelUrl": "",
+    "githubUrl": "",
+    "mediaType": "image",
+    "mediaUrl": "/images/portfolio/media_1796057838183_vzrj6.jpg",
+    "technologies": [],
+    "impact": "Bold Packaging. Unforgettable Character. Snack Brand with Attitude.",
+    "metrics": [
+      {
+        "label": "Lighthouse Score",
+        "value": "99/100"
+      },
+      {
+        "label": "Page Transition",
+        "value": "0.6s"
+      },
+      {
+        "label": "Conversion Rate",
+        "value": "+3.8%"
+      }
+    ],
+    "featured": true,
+    "gallery": [
+      "/images/portfolio/deliverable_01_1796057822743_6o94r.jpg",
+      "/images/portfolio/deliverable_02_1796057838201_afu40.jpg",
+      "/images/portfolio/deliverable_03_1796057838201_g3lfs.jpg",
+      "/images/portfolio/deliverable_04_1796057838202_l4aoh.jpg",
+      "/images/portfolio/deliverable_05_1796057838203_3mz4g.jpg",
+      "/images/portfolio/deliverable_06_1796057838204_ap6bd.jpg",
+      "/images/portfolio/deliverable_07_1796057838205_ltiod.jpg",
+      "/images/portfolio/deliverable_08_1796057838208_47bpy.jpg"
+    ],
+    "createdAt": "2026-11-30T16:57:02.760Z"
+  },
+  {
     "id": "proj_1795882484194_j1dnh",
     "title": "Verastra — AI-Powered Cybersecurity & Threat Intelligence Platform",
     "serviceCategory": "Mobile App Development",
@@ -87,7 +163,6 @@
       "/images/portfolio/deliverable_16_1795806967204_omvh4.jpg",
       "/images/portfolio/deliverable_17_1795806967205_oly85.jpg",
       "/images/portfolio/deliverable_18_1795806967205_d7bro.jpg",
-      "/images/portfolio/deliverable_20_1795806967206_elewm.jpg",
       "/images/portfolio/deliverable_21_1795806967206_z7e4q.jpg",
       "/images/portfolio/deliverable_22_1795806967207_0gw70.jpg",
       "/images/portfolio/deliverable_23_1795806967207_lnjiy.jpg"
@@ -179,14 +254,14 @@
   },
   {
     "id": "proj_design_1",
-    "title": "Velvet Luxe — High-CTR Performance Ad Creatives",
+    "title": "GlowVora — Premium Skincare Packaging Design",
     "serviceCategory": "Graphic Designing",
-    "client": "Velvet Luxe Studio",
-    "description": "Scroll-stopping social media marketing creatives, Meta & Google display banner variants, and 3D product mockups designed to maximize click-through velocity.",
-    "vercelUrl": "https://uniquova.com/services/graphic-design",
+    "client": "GlowVora",
+    "description": "Premium face wash packaging featuring a bold orange-and-ivory palette, elegant typography, botanical branding, and custom illustrations for men's and women's product variants.",
+    "vercelUrl": "",
     "githubUrl": "",
     "mediaType": "image",
-    "mediaUrl": "/images/services/graphic_design_bg.jpg?v=3",
+    "mediaUrl": "/images/portfolio/media_1796056452757_u1y4y.jpg",
     "badges": [
       "Ad Creatives",
       "3D"
@@ -196,17 +271,23 @@
       "Social"
     ],
     "gallery": [
-      "/images/services/graphic_design_bg.jpg?v=3",
-      "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_2560.webp",
-      "/images/selected_work/6Fiwu9F9MKkOxpv42vAlXksFU_2560.webp"
+      "/images/portfolio/deliverable_01_1796056270629_krgyf.jpg",
+      "/images/portfolio/deliverable_02_1796056270630_yk0sh.jpg",
+      "/images/portfolio/deliverable_03_1796056270631_scbed.jpg",
+      "/images/portfolio/deliverable_04_1796056270631_e5s4f.jpg",
+      "/images/portfolio/deliverable_05_1796056270632_moikc.jpg",
+      "/images/portfolio/deliverable_06_1796056270634_p7mze.jpg"
     ],
     "technologies": [
       "Figma",
       "Adobe Illustrator",
       "3D Rendering",
-      "A/B Creative Testing"
+      "Photoshop",
+      "Packaging Design",
+      "Brand Identity",
+      "3D Mockups"
     ],
-    "impact": "+64% Click-Through Rate",
+    "impact": "",
     "metrics": [
       {
         "label": "Meta Ad CPA",

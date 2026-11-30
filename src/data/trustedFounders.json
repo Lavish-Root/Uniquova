@@ -7,7 +7,7 @@
     "quote": "“A thoughtful blend of creativity, functionality, and elegant design. UNIQUOVA brought the Syaahi vision to life with an experience that feels truly special.”",
     "founderName": "SHREYANSH",
     "founderRole": "Founder & CEO",
-    "founderAvatar": "/images/trusted_founders/avatar_1795850814826_hpj90.webp",
+    "founderAvatar": "/images/trusted_founders/avatar_1796059378722_7cj6s.webp",
     "projectLink": "/our-work",
     "accentColor": "#7545F5",
     "metrics": [],
@@ -247,7 +247,7 @@
     "quote": "“A complete brand we're proud to put in front of investors and customers.”",
     "founderName": "Jason Miller",
     "founderRole": "Founder & Owner, Slicco (USA)",
-    "founderAvatar": "/images/trusted_founders/avatar_1795853334628_82qa9.webp",
+    "founderAvatar": "/images/trusted_founders/avatar_1796059434758_pzjw1.webp",
     "projectLink": "/our-work",
     "accentColor": "#F97316",
     "metrics": [],
@@ -476,7 +476,8 @@
     ],
     "order": 2,
     "featured": true,
-    "customLogoUrl": "/images/trusted_founders/logo_1795853993674_lquri.png"
+    "customLogoUrl": "/images/trusted_founders/logo_1795853993674_lquri.png",
+    "hideCompanyName": false
   },
   {
     "id": "ruuster-ai",
@@ -719,37 +720,24 @@
   },
   {
     "id": "euroteam-logistics",
-    "companyName": "Euroteam",
-    "companyCategory": "Sustainable Global Logistics",
-    "logoType": "euroteam",
-    "quote": "“The digital architecture and enterprise branding engineered by the team gave us an undeniable enterprise edge in global markets.”",
-    "founderName": "Mark Van Dijk",
-    "founderRole": "Managing Director, Euroteam",
-    "founderAvatar": "/images/team/team-4.jpg",
+    "companyName": "GlowVora",
+    "companyCategory": "graphic Design",
+    "logoType": "custom",
+    "quote": "\"The packaging captures our brand's personality beautifully with a premium, distinctive, and eye-catching design.\"",
+    "founderName": "Rishabh Jain",
+    "founderRole": "Founder & CEO",
+    "founderAvatar": "/images/trusted_founders/avatar_1796056846755_23mtt.webp",
     "projectLink": "/our-work",
     "accentColor": "#10B981",
-    "metrics": [
-      {
-        "label": "Route Volume",
-        "value": "€120M+"
-      },
-      {
-        "label": "Lighthouse Score",
-        "value": "100/100"
-      },
-      {
-        "label": "Partner Conversion",
-        "value": "+64%"
-      }
-    ],
-    "caseStudySummary": "Enterprise digital transformation, real-time fleet scheduling dashboard, sustainable identity guidelines, and international web platform.",
+    "metrics": [],
+    "caseStudySummary": "Designed premium face wash packaging for GlowVora, featuring a bold orange-and-ivory palette, botanical branding, elegant typography, and custom illustrations across two product variants.",
     "workImages": [
       {
         "id": "euroteam-w1",
         "companyName": "Euroteam",
         "category": "OOH & Brand Takeover",
         "title": "Euroteam — Highway 3-Banner Billboard Series",
-        "image": "/images/selected_work/pT9GV8WvHgTQ65MW162mjfBro_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690800_i0rva.webp",
         "caption": "Highway 3-Banner Billboard Series",
         "quote": "“Our sustainable green brand banners immediately elevated our prestige across major European transit freight routes.”",
         "founderName": "Mark Van Dijk",
@@ -776,7 +764,7 @@
         "companyName": "Euroteam",
         "category": "Enterprise Web App",
         "title": "Euroteam — Global Logistics Web Platform",
-        "image": "/images/selected_work/5XLw1iOCFMkIdPcaUnzOqvhUN8M_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690806_5hmud.webp",
         "caption": "Fleet Scheduling & Route Interface",
         "quote": "“Sub-200ms route calculations and a world-class UI that our international supply chain partners praise daily.”",
         "founderName": "Mark Van Dijk",
@@ -803,7 +791,7 @@
         "companyName": "Euroteam",
         "category": "Generative Identity",
         "title": "Euroteam — Dynamic Sustainable Patterns",
-        "image": "/images/selected_work/yylnHjpawl6cfQNJLwRB14HQ_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690809_co97x.webp",
         "caption": "Fleet Wraps & Dynamic Patterns",
         "quote": "“Every touchpoint—from shipping containers to digital apps—embodies our commitment to clean, forward-moving logistics.”",
         "founderName": "Mark Van Dijk",
@@ -830,7 +818,7 @@
         "companyName": "Euroteam",
         "category": "Logistics Telemetry",
         "title": "Euroteam — Route Command Center",
-        "image": "/images/selected_work/wUqQcSSSVGIKdc8JPIo7HYcBvA_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690814_2l1tw.webp",
         "caption": "Global Operations Dashboard",
         "quote": "“Real-time telematics dashboard that gave our operations team complete clarity across European freight lanes.”",
         "founderName": "Mark Van Dijk",
@@ -855,11 +843,11 @@
     ],
     "col1Items": [
       {
-        "id": "euroteam-c1-1",
+        "id": "euroteam-w1",
         "companyName": "Euroteam",
         "category": "OOH & Brand Takeover",
         "title": "Euroteam — Highway 3-Banner Billboard Series",
-        "image": "/images/selected_work/pT9GV8WvHgTQ65MW162mjfBro_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690800_i0rva.webp",
         "caption": "Highway 3-Banner Billboard Series",
         "quote": "“Our sustainable green brand banners immediately elevated our prestige across major European transit freight routes.”",
         "founderName": "Mark Van Dijk",
@@ -882,38 +870,11 @@
         "projectLink": "/our-work"
       },
       {
-        "id": "euroteam-c1-2",
-        "companyName": "Euroteam",
-        "category": "Enterprise Web App",
-        "title": "Euroteam — Global Logistics Web Platform",
-        "image": "/images/selected_work/5XLw1iOCFMkIdPcaUnzOqvhUN8M_480.webp",
-        "caption": "Fleet Scheduling & Route Interface",
-        "quote": "“Sub-200ms route calculations and a world-class UI that our international supply chain partners praise daily.”",
-        "founderName": "Mark Van Dijk",
-        "founderRole": "Managing Director, Euroteam",
-        "metrics": [
-          {
-            "label": "Global Coverage",
-            "value": "48 Countries"
-          },
-          {
-            "label": "Response Time",
-            "value": "< 200ms"
-          },
-          {
-            "label": "Client Retention",
-            "value": "99.1%"
-          }
-        ],
-        "summary": "Enterprise web application featuring real-time fleet scheduling, multi-currency checkout, and instant dispatch.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "euroteam-c1-3",
+        "id": "euroteam-w3",
         "companyName": "Euroteam",
         "category": "Generative Identity",
         "title": "Euroteam — Dynamic Sustainable Patterns",
-        "image": "/images/selected_work/yylnHjpawl6cfQNJLwRB14HQ_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690809_co97x.webp",
         "caption": "Fleet Wraps & Dynamic Patterns",
         "quote": "“Every touchpoint—from shipping containers to digital apps—embodies our commitment to clean, forward-moving logistics.”",
         "founderName": "Mark Van Dijk",
@@ -938,11 +899,38 @@
     ],
     "col2Items": [
       {
-        "id": "euroteam-c2-1",
+        "id": "euroteam-w2",
+        "companyName": "Euroteam",
+        "category": "Enterprise Web App",
+        "title": "Euroteam — Global Logistics Web Platform",
+        "image": "/images/trusted_founders/deliverable_1796056690806_5hmud.webp",
+        "caption": "Fleet Scheduling & Route Interface",
+        "quote": "“Sub-200ms route calculations and a world-class UI that our international supply chain partners praise daily.”",
+        "founderName": "Mark Van Dijk",
+        "founderRole": "Managing Director, Euroteam",
+        "metrics": [
+          {
+            "label": "Global Coverage",
+            "value": "48 Countries"
+          },
+          {
+            "label": "Response Time",
+            "value": "< 200ms"
+          },
+          {
+            "label": "Client Retention",
+            "value": "99.1%"
+          }
+        ],
+        "summary": "Enterprise web application featuring real-time fleet scheduling, multi-currency checkout, and instant dispatch.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "euroteam-w4",
         "companyName": "Euroteam",
         "category": "Logistics Telemetry",
         "title": "Euroteam — Route Command Center",
-        "image": "/images/selected_work/wUqQcSSSVGIKdc8JPIo7HYcBvA_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796056690814_2l1tw.webp",
         "caption": "Global Operations Dashboard",
         "quote": "“Real-time telematics dashboard that gave our operations team complete clarity across European freight lanes.”",
         "founderName": "Mark Van Dijk",
@@ -963,98 +951,33 @@
         ],
         "summary": "Cloud-native mission control dashboard monitoring cargo telemetry and carbon offsets in real time.",
         "projectLink": "/our-work"
-      },
-      {
-        "id": "euroteam-c2-2",
-        "companyName": "Euroteam",
-        "category": "Freight Corridor OOH",
-        "title": "Euroteam — European Transit Freight Corridor",
-        "image": "/images/selected_work/pT9GV8WvHgTQ65MW162mjfBro_480.webp",
-        "caption": "European Freight Transit Banners",
-        "quote": "“Cohesive visual communication across ports, highways, and railway freight terminals.”",
-        "founderName": "Mark Van Dijk",
-        "founderRole": "Managing Director, Euroteam",
-        "metrics": [
-          {
-            "label": "Transit Routes",
-            "value": "480+"
-          },
-          {
-            "label": "Partner Trust",
-            "value": "99.8%"
-          },
-          {
-            "label": "Emissions Saved",
-            "value": "32,000T"
-          }
-        ],
-        "summary": "International transit signage engineered for visibility in all weather conditions.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "euroteam-c2-3",
-        "companyName": "Euroteam",
-        "category": "Route Dispatch UI",
-        "title": "Euroteam — Instant Route Dispatch Engine",
-        "image": "/images/selected_work/5XLw1iOCFMkIdPcaUnzOqvhUN8M_480.webp",
-        "caption": "Instant Dispatch Engine UI",
-        "quote": "“Zero-friction dispatch engine that reduced route planning time from hours to seconds.”",
-        "founderName": "Mark Van Dijk",
-        "founderRole": "Managing Director, Euroteam",
-        "metrics": [
-          {
-            "label": "Dispatch Velocity",
-            "value": "14x"
-          },
-          {
-            "label": "Driver Adoption",
-            "value": "98.5%"
-          },
-          {
-            "label": "Fuel Cost",
-            "value": "-18%"
-          }
-        ],
-        "summary": "Responsive tablet interface used by over 3,000 European freight drivers and depot coordinators.",
-        "projectLink": "/our-work"
       }
     ],
     "order": 4,
-    "featured": true
+    "featured": true,
+    "customLogoUrl": "/images/trusted_founders/logo_1796056634527_7sb0n.png",
+    "hideCompanyName": false
   },
   {
     "id": "needle-health",
-    "companyName": "Needle",
-    "companyCategory": "On-Demand Healthcare Logistics",
-    "logoType": "needle",
-    "quote": "“UNIQUOVA gave Needle the bold, consumer-friendly identity we needed to solve medication shortages nationwide.”",
-    "founderName": "Dr. Julian Vance",
-    "founderRole": "Co-Founder & CEO, Needle",
-    "founderAvatar": "/images/team/team-5.jpg",
+    "companyName": "BRAINO",
+    "companyCategory": "FMCG · Snack & Food Branding",
+    "logoType": "custom",
+    "quote": "\"We wanted to create a snack brand that feels impossible to ignore — bold, playful and packed with personality. BRAINO brings that vision to life through character-driven packaging and vibrant visual storytelling.\"",
+    "founderName": "Dr.jatin Meena",
+    "founderRole": "Founder",
+    "founderAvatar": "/images/trusted_founders/avatar_1796058127082_c8z6p.webp",
     "projectLink": "/our-work",
     "accentColor": "#7545F5",
-    "metrics": [
-      {
-        "label": "Pharmacies Synced",
-        "value": "14,000+"
-      },
-      {
-        "label": "Rx Fill Rate",
-        "value": "94.8%"
-      },
-      {
-        "label": "Time Saved",
-        "value": "4.5 Hrs"
-      }
-    ],
-    "caseStudySummary": "Full consumer brand identity, high-impact city billboard campaign, real-time prescription pharmacy inventory platform, and iOS/Android patient apps.",
+    "metrics": [],
+    "caseStudySummary": "A bold snack packaging concept blending quirky zombie characters, vibrant flavour palettes, expressive typography and cinematic product visuals to create a distinctive, playful FMCG brand.",
     "workImages": [
       {
         "id": "needle-w1",
         "companyName": "Needle",
         "category": "Urban Billboard",
         "title": "Needle — Citywide Pharmacy Locator Billboard",
-        "image": "/images/selected_work/uqMI3M9FIeMorIDx6YyRwRj9C8_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127103_5b95z.webp",
         "caption": "Needle Finds Your Medications",
         "quote": "“The superhero billboard campaign made Needle an overnight sensation across metro transit corridors.”",
         "founderName": "Dr. Julian Vance",
@@ -1081,7 +1004,7 @@
         "companyName": "Needle",
         "category": "Pharmacy Web Platform",
         "title": "Needle — Real-Time Stock Engine",
-        "image": "/images/selected_work/hpcsAqyp0liwh7Ok2IW6n891fQ_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127106_dyndr.webp",
         "caption": "Real-Time Pharmacy Stock Engine",
         "quote": "“Patients find rare medication in seconds instead of calling 20 pharmacies manually.”",
         "founderName": "Dr. Julian Vance",
@@ -1108,7 +1031,7 @@
         "companyName": "Needle",
         "category": "Transit Billboard Series",
         "title": "Needle — Commuter Transit Displays",
-        "image": "/images/selected_work/9poKWYVyKb5i4OwJGKSpWYNX44_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127109_rv162.webp",
         "caption": "Commuter Transit Display Series",
         "quote": "“Clear, empathetic messaging that resonated with patients during critical healthcare needs.”",
         "founderName": "Dr. Julian Vance",
@@ -1135,7 +1058,7 @@
         "companyName": "Needle",
         "category": "Mobile Health UI",
         "title": "Needle — Patient Notification Wallet",
-        "image": "/images/selected_work/qcyJpQGUrkkC5mT7vOWCxH6fZk_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127115_apmb9.webp",
         "caption": "Patient Notification & Alert UI",
         "quote": "“Instant push alerts the millisecond a patient's prescription is stocked at their local pharmacy.”",
         "founderName": "Dr. Julian Vance",
@@ -1160,11 +1083,11 @@
     ],
     "col1Items": [
       {
-        "id": "needle-c1-1",
+        "id": "needle-w1",
         "companyName": "Needle",
         "category": "Urban Billboard",
         "title": "Needle — Citywide Pharmacy Locator Billboard",
-        "image": "/images/selected_work/uqMI3M9FIeMorIDx6YyRwRj9C8_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127103_5b95z.webp",
         "caption": "Needle Finds Your Medications",
         "quote": "“The superhero billboard campaign made Needle an overnight sensation across metro transit corridors.”",
         "founderName": "Dr. Julian Vance",
@@ -1187,38 +1110,11 @@
         "projectLink": "/our-work"
       },
       {
-        "id": "needle-c1-2",
-        "companyName": "Needle",
-        "category": "Pharmacy Web Platform",
-        "title": "Needle — Real-Time Stock Engine",
-        "image": "/images/selected_work/hpcsAqyp0liwh7Ok2IW6n891fQ_480.webp",
-        "caption": "Real-Time Pharmacy Stock Engine",
-        "quote": "“Patients find rare medication in seconds instead of calling 20 pharmacies manually.”",
-        "founderName": "Dr. Julian Vance",
-        "founderRole": "Co-Founder & CEO, Needle",
-        "metrics": [
-          {
-            "label": "Query Speed",
-            "value": "< 180ms"
-          },
-          {
-            "label": "Sync Accuracy",
-            "value": "99.4%"
-          },
-          {
-            "label": "Patient NPS",
-            "value": "96.5"
-          }
-        ],
-        "summary": "Cloud-native web platform aggregating live inventory feeds from major pharmacy chains in real time.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "needle-c1-3",
+        "id": "needle-w3",
         "companyName": "Needle",
         "category": "Transit Billboard Series",
         "title": "Needle — Commuter Transit Displays",
-        "image": "/images/selected_work/9poKWYVyKb5i4OwJGKSpWYNX44_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127109_rv162.webp",
         "caption": "Commuter Transit Display Series",
         "quote": "“Clear, empathetic messaging that resonated with patients during critical healthcare needs.”",
         "founderName": "Dr. Julian Vance",
@@ -1243,11 +1139,38 @@
     ],
     "col2Items": [
       {
-        "id": "needle-c2-1",
+        "id": "needle-w2",
+        "companyName": "Needle",
+        "category": "Pharmacy Web Platform",
+        "title": "Needle — Real-Time Stock Engine",
+        "image": "/images/trusted_founders/deliverable_1796058127106_dyndr.webp",
+        "caption": "Real-Time Pharmacy Stock Engine",
+        "quote": "“Patients find rare medication in seconds instead of calling 20 pharmacies manually.”",
+        "founderName": "Dr. Julian Vance",
+        "founderRole": "Co-Founder & CEO, Needle",
+        "metrics": [
+          {
+            "label": "Query Speed",
+            "value": "< 180ms"
+          },
+          {
+            "label": "Sync Accuracy",
+            "value": "99.4%"
+          },
+          {
+            "label": "Patient NPS",
+            "value": "96.5"
+          }
+        ],
+        "summary": "Cloud-native web platform aggregating live inventory feeds from major pharmacy chains in real time.",
+        "projectLink": "/our-work"
+      },
+      {
+        "id": "needle-w4",
         "companyName": "Needle",
         "category": "Mobile Health UI",
         "title": "Needle — Patient Notification Wallet",
-        "image": "/images/selected_work/qcyJpQGUrkkC5mT7vOWCxH6fZk_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058127115_apmb9.webp",
         "caption": "Patient Notification & Alert UI",
         "quote": "“Instant push alerts the millisecond a patient's prescription is stocked at their local pharmacy.”",
         "founderName": "Dr. Julian Vance",
@@ -1268,98 +1191,33 @@
         ],
         "summary": "Frictionless patient wallet with push notifications, automated transfer requests, and insurance cards.",
         "projectLink": "/our-work"
-      },
-      {
-        "id": "needle-c2-2",
-        "companyName": "Needle",
-        "category": "National OOH Campaign",
-        "title": "Needle — Nationwide Pharmacy Network Billboard",
-        "image": "/images/selected_work/uqMI3M9FIeMorIDx6YyRwRj9C8_480.webp",
-        "caption": "National Pharmacy Network",
-        "quote": "“Our brand presence established Needle as the gold standard patient advocacy tool in digital health.”",
-        "founderName": "Dr. Julian Vance",
-        "founderRole": "Co-Founder & CEO, Needle",
-        "metrics": [
-          {
-            "label": "Pharmacy Partners",
-            "value": "14,000+"
-          },
-          {
-            "label": "Patient Savings",
-            "value": "$4.2M"
-          },
-          {
-            "label": "Press Coverage",
-            "value": "42 Outlets"
-          }
-        ],
-        "summary": "Nationwide outdoor awareness campaign emphasizing instant medication location and stock verification.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "needle-c2-3",
-        "companyName": "Needle",
-        "category": "Prescription Telemetry",
-        "title": "Needle — Prescription Routing Architecture",
-        "image": "/images/selected_work/hpcsAqyp0liwh7Ok2IW6n891fQ_480.webp",
-        "caption": "Prescription Routing Architecture",
-        "quote": "“Automated transfer requests routed directly to nearby pharmacies with 100% HIPAA compliance.”",
-        "founderName": "Dr. Julian Vance",
-        "founderRole": "Co-Founder & CEO, Needle",
-        "metrics": [
-          {
-            "label": "Transfer Time",
-            "value": "< 15 Mins"
-          },
-          {
-            "label": "HIPAA Compliant",
-            "value": "100%"
-          },
-          {
-            "label": "User Growth",
-            "value": "18x"
-          }
-        ],
-        "summary": "HIPAA-compliant cloud telemetry managing medication requests across state pharmacy networks.",
-        "projectLink": "/our-work"
       }
     ],
     "order": 5,
-    "featured": true
+    "featured": true,
+    "customLogoUrl": "/images/trusted_founders/logo_1796058127095_f9eml.png",
+    "hideCompanyName": false
   },
   {
     "id": "outset-law",
-    "companyName": "Outset Law",
-    "companyCategory": "Modern Corporate & Personal Law",
-    "logoType": "outset",
-    "quote": "“A legal brand that feels humane, modern, and trustworthy. Our client inquiries doubled in the first quarter.”",
-    "founderName": "Eleanor Sterling",
-    "founderRole": "Managing Partner, Outset Law",
-    "founderAvatar": "/images/team/team-6.jpg",
+    "companyName": "Checkmate",
+    "companyCategory": "FMCG · Functional Nutrition & Protein Snacks",
+    "logoType": "custom",
+    "quote": "\"Checkmate is built around the perfect balance of bold taste, smart nutrition and premium design — turning an everyday protein snack into a brand experience.\"",
+    "founderName": "Oliver",
+    "founderRole": "Founder",
+    "founderAvatar": "/images/trusted_founders/avatar_1796058677809_5vbbm.webp",
     "projectLink": "/our-work",
     "accentColor": "#1C593F",
-    "metrics": [
-      {
-        "label": "Client Inbound",
-        "value": "+210%"
-      },
-      {
-        "label": "Consultation Rate",
-        "value": "74%"
-      },
-      {
-        "label": "Avg Resolution",
-        "value": "-35%"
-      }
-    ],
-    "caseStudySummary": "Modern legal branding, boardroom billboard series, seamless client intake portal, brand typography guidelines, and digital consultation systems.",
+    "metrics": [],
+    "caseStudySummary": "A premium protein bar packaging concept combining chess-inspired branding, rich chocolate tones, bold typography and appetising product visuals to create a sophisticated, performance-inspired snack identity.",
     "workImages": [
       {
         "id": "outset-w1",
         "companyName": "Outset Law",
         "category": "Executive Billboard",
         "title": "Outset Law — Executive Hall & Boardroom Billboard",
-        "image": "/images/selected_work/HihuK51yaPuGKHmnXrlbzvzZM_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058677849_x0cc5.webp",
         "caption": "Legal Clarity for Life's Transitions",
         "quote": "“The calming, sophisticated billboard established Outset Law as the premier trusted counsel for major life events.”",
         "founderName": "Eleanor Sterling",
@@ -1386,7 +1244,7 @@
         "companyName": "Outset Law",
         "category": "Transit Brand Series",
         "title": "Outset Law — Metro Transit Law Architecture",
-        "image": "/images/selected_work/l5uacj7PHrYhKwot8vkmbWa4HM_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058677853_efv42.webp",
         "caption": "Metro Transit Law Series",
         "quote": "“Warm, approachable legal communication that stripped away archaic jargon and connected with real people.”",
         "founderName": "Eleanor Sterling",
@@ -1413,7 +1271,7 @@
         "companyName": "Outset Law",
         "category": "Client Intake UI",
         "title": "Outset Law — Frictionless Consultation Portal",
-        "image": "/images/selected_work/me7oqaVBqgeLO9RXw1QevAGsFlw_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058677856_6zq63.webp",
         "caption": "Digital Client Intake Portal",
         "quote": "“Clients can schedule, upload sensitive case files, and communicate securely with their attorney in minutes.”",
         "founderName": "Eleanor Sterling",
@@ -1436,40 +1294,32 @@
         "projectLink": "/our-work"
       },
       {
-        "id": "outset-w4",
-        "companyName": "Outset Law",
-        "category": "Legal Tech Automation",
-        "title": "Outset Law — Document & Contract Workflow",
-        "image": "/images/selected_work/rZy5kVEyJg6E87JFlpFNpA2BSQ_480.webp",
-        "caption": "Automated Document Workflows",
-        "quote": "“Streamlined paperwork and automated drafting allowed our partners to focus 100% on advocacy.”",
-        "founderName": "Eleanor Sterling",
-        "founderRole": "Managing Partner, Outset Law",
+        "id": "work-1796058721986-4",
+        "companyName": "Checkmate",
+        "category": "Brand Deliverable",
+        "title": "Checkmate Deliverable 4",
+        "image": "/images/trusted_founders/deliverable_1796058728697_isx1q.webp",
+        "caption": "Showcase Deliverable",
+        "quote": "\"Checkmate is built around the perfect balance of bold taste, smart nutrition and premium design — turning an everyday protein snack into a brand experience.\"",
+        "founderName": "Oliver",
+        "founderRole": "Founder",
         "metrics": [
           {
-            "label": "Drafting Velocity",
-            "value": "5x"
-          },
-          {
-            "label": "Error Rate",
-            "value": "0.0%"
-          },
-          {
-            "label": "Partner Hours Saved",
-            "value": "40+/wk"
+            "label": "Impact",
+            "value": "+100%"
           }
         ],
-        "summary": "Intelligent document automation engine generating bespoke estate planning and corporate contracts.",
+        "summary": "High-resolution production deliverable showcase.",
         "projectLink": "/our-work"
       }
     ],
     "col1Items": [
       {
-        "id": "outset-c1-1",
+        "id": "outset-w1",
         "companyName": "Outset Law",
         "category": "Executive Billboard",
         "title": "Outset Law — Executive Hall & Boardroom Billboard",
-        "image": "/images/selected_work/HihuK51yaPuGKHmnXrlbzvzZM_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058677849_x0cc5.webp",
         "caption": "Legal Clarity for Life's Transitions",
         "quote": "“The calming, sophisticated billboard established Outset Law as the premier trusted counsel for major life events.”",
         "founderName": "Eleanor Sterling",
@@ -1492,38 +1342,11 @@
         "projectLink": "/our-work"
       },
       {
-        "id": "outset-c1-2",
-        "companyName": "Outset Law",
-        "category": "Transit Brand Series",
-        "title": "Outset Law — Metro Transit Law Architecture",
-        "image": "/images/selected_work/l5uacj7PHrYhKwot8vkmbWa4HM_480.webp",
-        "caption": "Metro Transit Law Series",
-        "quote": "“Warm, approachable legal communication that stripped away archaic jargon and connected with real people.”",
-        "founderName": "Eleanor Sterling",
-        "founderRole": "Managing Partner, Outset Law",
-        "metrics": [
-          {
-            "label": "Inquiry Volume",
-            "value": "+180%"
-          },
-          {
-            "label": "Response Time",
-            "value": "< 2 Hrs"
-          },
-          {
-            "label": "Client Retention",
-            "value": "96.4%"
-          }
-        ],
-        "summary": "Subway and urban transit series highlighting transparent pricing and compassionate family law services.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "outset-c1-3",
+        "id": "outset-w3",
         "companyName": "Outset Law",
         "category": "Client Intake UI",
         "title": "Outset Law — Frictionless Consultation Portal",
-        "image": "/images/selected_work/me7oqaVBqgeLO9RXw1QevAGsFlw_480.webp",
+        "image": "/images/trusted_founders/deliverable_1796058677856_6zq63.webp",
         "caption": "Digital Client Intake Portal",
         "quote": "“Clients can schedule, upload sensitive case files, and communicate securely with their attorney in minutes.”",
         "founderName": "Eleanor Sterling",
@@ -1548,88 +1371,55 @@
     ],
     "col2Items": [
       {
-        "id": "outset-c2-1",
+        "id": "outset-w2",
         "companyName": "Outset Law",
-        "category": "Legal Tech Automation",
-        "title": "Outset Law — Document & Contract Workflow",
-        "image": "/images/selected_work/rZy5kVEyJg6E87JFlpFNpA2BSQ_480.webp",
-        "caption": "Automated Document Workflows",
-        "quote": "“Streamlined paperwork and automated drafting allowed our partners to focus 100% on advocacy.”",
+        "category": "Transit Brand Series",
+        "title": "Outset Law — Metro Transit Law Architecture",
+        "image": "/images/trusted_founders/deliverable_1796058677853_efv42.webp",
+        "caption": "Metro Transit Law Series",
+        "quote": "“Warm, approachable legal communication that stripped away archaic jargon and connected with real people.”",
         "founderName": "Eleanor Sterling",
         "founderRole": "Managing Partner, Outset Law",
         "metrics": [
           {
-            "label": "Drafting Velocity",
-            "value": "5x"
+            "label": "Inquiry Volume",
+            "value": "+180%"
           },
           {
-            "label": "Error Rate",
-            "value": "0.0%"
+            "label": "Response Time",
+            "value": "< 2 Hrs"
           },
           {
-            "label": "Partner Hours Saved",
-            "value": "40+/wk"
+            "label": "Client Retention",
+            "value": "96.4%"
           }
         ],
-        "summary": "Intelligent document automation engine generating bespoke estate planning and corporate contracts.",
+        "summary": "Subway and urban transit series highlighting transparent pricing and compassionate family law services.",
         "projectLink": "/our-work"
       },
       {
-        "id": "outset-c2-2",
-        "companyName": "Outset Law",
-        "category": "High-Impact OOH",
-        "title": "Outset Law — Life Transitions Billboard Series",
-        "image": "/images/selected_work/HihuK51yaPuGKHmnXrlbzvzZM_480.webp",
-        "caption": "Life Transitions Billboard Series",
-        "quote": "“A modern visual standard that elevated the firm to the top tier of international practice.”",
-        "founderName": "Eleanor Sterling",
-        "founderRole": "Managing Partner, Outset Law",
+        "id": "work-1796058721986-4",
+        "companyName": "Checkmate",
+        "category": "Brand Deliverable",
+        "title": "Checkmate Deliverable 4",
+        "image": "/images/trusted_founders/deliverable_1796058728697_isx1q.webp",
+        "caption": "Showcase Deliverable",
+        "quote": "\"Checkmate is built around the perfect balance of bold taste, smart nutrition and premium design — turning an everyday protein snack into a brand experience.\"",
+        "founderName": "Oliver",
+        "founderRole": "Founder",
         "metrics": [
           {
-            "label": "Referral Rate",
-            "value": "88%"
-          },
-          {
-            "label": "Corporate Clients",
-            "value": "140+"
-          },
-          {
-            "label": "National Reach",
-            "value": "2.8M"
+            "label": "Impact",
+            "value": "+100%"
           }
         ],
-        "summary": "High-impact outdoor media conveying calm authority and dependable legal counsel.",
-        "projectLink": "/our-work"
-      },
-      {
-        "id": "outset-c2-3",
-        "companyName": "Outset Law",
-        "category": "Brand Guidelines",
-        "title": "Outset Law — Humane Brand Guidelines & Tokens",
-        "image": "/images/selected_work/l5uacj7PHrYhKwot8vkmbWa4HM_480.webp",
-        "caption": "Humane Brand Guidelines & Tokens",
-        "quote": "“The design tokens and editorial guidelines ensure our message remains consistent across all offices.”",
-        "founderName": "Eleanor Sterling",
-        "founderRole": "Managing Partner, Outset Law",
-        "metrics": [
-          {
-            "label": "Brand Uniformity",
-            "value": "100%"
-          },
-          {
-            "label": "Multi-Office Sync",
-            "value": "6 Locations"
-          },
-          {
-            "label": "Client Satisfaction",
-            "value": "99.2%"
-          }
-        ],
-        "summary": "Complete brand guidelines covering typography, legal documentation styling, and office signage.",
+        "summary": "High-resolution production deliverable showcase.",
         "projectLink": "/our-work"
       }
     ],
     "order": 6,
-    "featured": true
+    "featured": true,
+    "customLogoUrl": "/images/trusted_founders/logo_1796058677842_d80vw.png",
+    "hideCompanyName": false
   }
 ]

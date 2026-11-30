@@ -157,7 +157,7 @@
     "title": "Education & EdTech",
     "tag": "Interactive LMS & Virtual Classrooms",
     "icon": "GraduationCap",
-    "image": "/images/industries/education.jpg",
+    "image": "/images/industries/industry_cover_1796059048302_og166.webp",
     "order": 4,
     "accent": {
       "bg": "from-amber-500/10 via-primary/5 to-transparent",
@@ -208,7 +208,7 @@
     "title": "Lifestyle & Fashion",
     "tag": "Haute Couture & Lookbook Stores",
     "icon": "Sparkles",
-    "image": "/images/industries/fashion.jpg",
+    "image": "/images/industries/industry_cover_1796059116480_vjulw.webp",
     "order": 5,
     "accent": {
       "bg": "from-rose-500/10 via-primary/5 to-transparent",
@@ -222,7 +222,9 @@
       "Editorial Visual Systems",
       "High-Speed Catalogs",
       "Influencer Ad Kits",
-      "Luxury Packaging"
+      "Luxury Packaging",
+      "New Solution Offering",
+      "New Solution Offering"
     ],
     "metrics": [
       {

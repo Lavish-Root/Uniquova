@@ -108,34 +108,22 @@
     "id": "graphic-design",
     "slug": "graphic-design",
     "domain": "Graphic Designing",
-    "title": "Creatives that stop the scroll",
-    "defaultImage": "/images/services/graphic_design_bg.jpg",
+    "title": "Creatives That Stop the Scroll",
+    "defaultImage": "/images/services/service_default_1796057002979_nmfim.webp",
     "link": "/services/graphic-design",
     "order": 4,
     "tags": [
       {
         "label": "Social media creatives",
-        "image": "/images/selected_work/uqMI3M9FIeMorIDx6YyRwRj9C8_480.webp"
+        "image": "/images/services/tag_0_1796057002987_p1eja.webp"
       },
       {
         "label": "Ad campaigns",
-        "image": "/images/services/graphic_design_bg.jpg"
+        "image": "/images/services/tag_1_1796057002993_lg1af.webp"
       },
       {
         "label": "3D mockups",
-        "image": "/images/selected_work/gtavCMDLHB0d9ehFukQtVNbXeU_480.webp"
-      },
-      {
-        "label": "Motion graphics",
-        "image": "/images/selected_work/rjlcLH3DNif0U74oMAOCto3zT0_480.webp"
-      },
-      {
-        "label": "Pitch & sales decks",
-        "image": "/images/selected_work/pT9GV8WvHgTQ65MW162mjfBro_480.webp"
-      },
-      {
-        "label": "Marketing banners",
-        "image": "/images/selected_work/rLOEAajcxuoSByBHZOjxaMTnzA_480.webp"
+        "image": "/images/services/tag_2_1796058777654_0azjo.webp"
       }
     ]
   },
@@ -171,6 +159,29 @@
       {
         "label": "Design systems",
         "image": "/images/services/tag_5_1795862641448_bifn5.webp"
+      }
+    ]
+  },
+  {
+    "id": "service-1796059502736",
+    "slug": "Social Media",
+    "domain": "Social Media Management",
+    "title": "Social Media That Drives Engagement",
+    "defaultImage": "/images/services/service_default_1796060512486_nzyuz.webp",
+    "link": "/services/web-development",
+    "order": 6,
+    "tags": [
+      {
+        "label": "Creative Content Design",
+        "image": "/images/services/tag_0_1796059863562_o4ss5.webp"
+      },
+      {
+        "label": "Reels & Video Content",
+        "image": "/images/services/tag_1_1796059863567_7bn7p.webp"
+      },
+      {
+        "label": "Brand Engagement",
+        "image": "/images/services/tag_2_1796059863579_o9fpk.webp"
       }
     ]
   }
