@@ -15,7 +15,7 @@
     "tagline": "Native 60fps Mobile Performance & Telehealth",
     "image": "/images/portfolio/featured_work_1795861248333_ipha8.webp",
     "domainLink": "/our-work",
-    "order": 3
+    "order": 2
   },
   {
     "id": "branding-work",
@@ -23,6 +23,15 @@
     "domain": "Branding & Identity",
     "tagline": "Visual Identity, Design Tokens & Guidelines",
     "image": "/images/portfolio/featured_work_1795861257301_3paqe.webp",
+    "domainLink": "/our-work",
+    "order": 3
+  },
+  {
+    "id": "featured-1796053500544",
+    "title": "Web Development",
+    "domain": "Website Development",
+    "tagline": "High-Performance MERN Architecture",
+    "image": "/images/portfolio/featured_work_1796053620418_mxa1a.webp",
     "domainLink": "/our-work",
     "order": 4
   },
@@ -40,7 +49,7 @@
     "title": ".",
     "domain": "Branding",
     "tagline": "High-Performance Next.js Architecture",
-    "image": "/images/portfolio/featured_work_1795863489315_v643d.webp",
+    "image": "/images/portfolio/featured_work_1795886657914_fwtwb.webp",
     "domainLink": "/our-work",
     "order": 6
   }
