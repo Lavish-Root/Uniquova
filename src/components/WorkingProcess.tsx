@@ -8,10 +8,10 @@ import { PROCESS_STEPS } from "@/data/agencyData";
 const stepIcons = [Compass, Lightbulb, Code2, Rocket];
 
 const STEP_IMAGES: Record<string, string> = {
-  "01": "/images/pillars/business_focused.jpg",
-  "02": "/images/pillars/creative_thinking.jpg",
-  "03": "/images/pillars/tech_execution.jpg",
-  "04": "/images/pillars/scalable.jpg",
+  "01": "/images/process/discover.png",
+  "02": "/images/process/strategize.png",
+  "03": "/images/process/create.png",
+  "04": "/images/process/grow.png",
 };
 
 export default function WorkingProcess() {
@@ -194,16 +194,15 @@ export default function WorkingProcess() {
                           </div>
                         )}
 
-                        {/* Clean Visual Showcase Image */}
-                        <div className="relative h-44 sm:h-52 w-full rounded-2xl overflow-hidden border border-border/70 shadow-sm bg-softBg">
+                        {/* Borderless 3D Showcase Illustration */}
+                        <div className="relative h-56 sm:h-64 w-full flex items-center justify-center">
                           <img
                             src={stepImage}
                             alt={`${step.title} — ${step.subtitle}`}
-                            className="w-full h-full object-cover object-center filter contrast-[1.03] brightness-[1.02]"
+                            className="w-full h-full object-contain object-center drop-shadow-[0_14px_26px_rgba(117,69,245,0.14)] filter contrast-[1.03]"
                             loading="eager"
                             decoding="async"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent pointer-events-none" />
                         </div>
                       </div>
                     </div>
@@ -414,16 +413,15 @@ export default function WorkingProcess() {
                     </p>
                   </div>
 
-                  {/* RIGHT: Fixed-aspect Image Container (Never stretches or distorts during panel expansion) */}
-                  <div className="w-full sm:w-[270px] lg:w-[300px] xl:w-[360px] h-52 sm:h-[280px] lg:h-[340px] relative rounded-2xl overflow-hidden border border-border/70 shadow-md shrink-0 z-10 bg-softBg">
+                  {/* RIGHT: Borderless Floating 3D Illustration */}
+                  <div className="w-full sm:w-[290px] lg:w-[300px] xl:w-[380px] h-56 sm:h-[300px] lg:h-[350px] relative shrink-0 z-10 flex items-center justify-center">
                     <img
                       src={stepImage}
                       alt={`${step.title} — ${step.subtitle}`}
-                      className="w-full h-full object-cover object-center filter contrast-[1.03]"
+                      className="w-full h-full object-contain object-center drop-shadow-[0_18px_32px_rgba(117,69,245,0.16)] filter contrast-[1.03]"
                       loading="eager"
                       decoding="async"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/15 via-transparent to-transparent pointer-events-none" />
                   </div>
                 </div>
               </motion.div>
