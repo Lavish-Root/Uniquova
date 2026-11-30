@@ -66,7 +66,7 @@ export default function WorkingProcess() {
                 Our Working <span className="text-[#E6DCFF]">Process</span>
               </h2>
 
-              <p className="text-white/90 text-sm sm:text-base font-normal leading-relaxed">
+              <p className="text-white/90 text-base sm:text-lg font-normal leading-relaxed">
                 A battle-tested four-step execution framework designed to eliminate
                 guesswork, accelerate delivery, and ensure long-term commercial
                 success.
@@ -277,7 +277,7 @@ export default function WorkingProcess() {
                 Our Working <span className="text-[#E6DCFF]">Process</span>
               </h2>
 
-              <p className="text-white/90 text-sm sm:text-base lg:text-lg font-normal leading-relaxed max-w-lg mb-8">
+              <p className="text-white/90 text-base sm:text-lg font-normal leading-relaxed max-w-lg mb-8">
                 A battle-tested four-step execution framework designed to eliminate
                 guesswork, accelerate delivery, and ensure long-term commercial
                 success.
