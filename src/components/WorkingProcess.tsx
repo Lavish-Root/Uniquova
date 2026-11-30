@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { Compass, Lightbulb, Code2, Rocket, ArrowRight, ChevronDown } from "lucide-react";
 import { PROCESS_STEPS } from "@/data/agencyData";
 
@@ -18,7 +18,32 @@ export default function WorkingProcess() {
   const [activePanel, setActivePanel] = useState<string>("intro");
   const [activeMobileStep, setActiveMobileStep] = useState<string>("");
   const desktopGridRef = useRef<HTMLDivElement>(null);
-  const isDesktopInView = useInView(desktopGridRef, { once: true, amount: 0.25 });
+  const [isDesktopInView, setIsDesktopInView] = useState(false);
+
+  // Trigger intro only when scrolling down into the section; stay static when scrolling up from below,
+  // and reset silently only once the section is completely below the viewport again.
+  useEffect(() => {
+    const checkPosition = () => {
+      const el = desktopGridRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      if (rect.top >= vh) {
+        setIsDesktopInView(false);
+      } else if (rect.top <= vh * 0.85 && rect.bottom > 0) {
+        setIsDesktopInView(true);
+      }
+    };
+
+    checkPosition();
+    window.addEventListener("scroll", checkPosition, { passive: true });
+    window.addEventListener("resize", checkPosition, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkPosition);
+      window.removeEventListener("resize", checkPosition);
+    };
+  }, []);
 
   const isIntroActive = activePanel === "intro";
 
@@ -207,11 +232,15 @@ export default function WorkingProcess() {
                   }
                 : { opacity: 0, x: 90 }
             }
-            transition={{
-              duration: 0.65,
-              times: [0, 0.55, 0.8, 1],
-              ease: "easeOut",
-            }}
+            transition={
+              isDesktopInView
+                ? {
+                    duration: 0.65,
+                    times: [0, 0.55, 0.8, 1],
+                    ease: "easeOut",
+                  }
+                : { duration: 0 }
+            }
             onClick={() => setActivePanel("intro")}
             onMouseEnter={() => setActivePanel("intro")}
             style={{
@@ -318,12 +347,16 @@ export default function WorkingProcess() {
                       }
                     : { opacity: 0, x: 130 }
                 }
-                transition={{
-                  duration: 0.55,
-                  delay: 0.22 + idx * 0.14,
-                  times: [0, 0.52, 0.78, 1],
-                  ease: "easeOut",
-                }}
+                transition={
+                  isDesktopInView
+                    ? {
+                        duration: 0.55,
+                        delay: 0.22 + idx * 0.14,
+                        times: [0, 0.52, 0.78, 1],
+                        ease: "easeOut",
+                      }
+                    : { duration: 0 }
+                }
                 onClick={() => setActivePanel(step.number)}
                 onMouseEnter={() => setActivePanel(step.number)}
                 style={{
