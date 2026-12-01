@@ -249,11 +249,11 @@ export default function ContactClient() {
       {/* Main Contact Grid */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             
             {/* Left: Contact Info & Assurances */}
-            <div className="lg:col-span-5 space-y-8">
-              <div>
+            <div className="contents lg:block lg:col-span-5 lg:space-y-8">
+              <div className="order-1">
                 <h2 className="text-2xl font-extrabold text-dark mb-3">
                   Let&apos;s Discuss Your Vision
                 </h2>
@@ -263,8 +263,23 @@ export default function ContactClient() {
                 </p>
               </div>
 
-              {/* Direct channels */}
-              <div className="space-y-4">
+              <div className="order-3">
+                {/* Mobile Divider & Direct-Channel Intro */}
+                <div className="lg:hidden mb-6 space-y-2.5 text-center">
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/35 to-primary/20" />
+                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary bg-primary-light/80 border border-primary/20 px-3.5 py-1 rounded-full shrink-0">
+                      Or Connect Directly
+                    </span>
+                    <div className="h-px flex-1 bg-gradient-to-l from-transparent via-primary/35 to-primary/20" />
+                  </div>
+                  <p className="text-xs text-dark-muted font-medium leading-relaxed px-2">
+                    Prefer an immediate conversation? Reach our strategy desk directly through any channel below.
+                  </p>
+                </div>
+
+                {/* Direct channels */}
+                <div className="space-y-4">
                 <div className="p-5 rounded-2xl bg-[#FAF9FF] border border-border flex items-start gap-4">
                   <div className="w-10 h-10 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
                     <Mail className="w-5 h-5" />
@@ -367,10 +382,10 @@ export default function ContactClient() {
                     </p>
                   </div>
                 </div>
-              </div>
+                </div>
 
-              {/* Assurances */}
-              <div className="pt-4 border-t border-border space-y-3">
+                {/* Assurances */}
+                <div className="mt-8 pt-4 border-t border-border space-y-3">
                 <div className="flex items-center gap-3 text-xs text-dark font-medium">
                   <Clock className="w-4 h-4 text-primary shrink-0" />
                   <span>Guaranteed response within 24 business hours</span>
@@ -380,6 +395,7 @@ export default function ContactClient() {
                   <span>Strict Non-Disclosure Agreement (NDA) on request</span>
                 </div>
               </div>
+              </div>
             </div>
 
             {/* Right: Lead Inquiry Form */}
@@ -387,8 +403,8 @@ export default function ContactClient() {
               From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/brave-moose-56
               MIT License, Copyright (c) Praashoo7 (Prashant)
             */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="bg-gradient-to-br from-white via-[#FAF9FF] to-primary/[0.04] border border-primary/25 rounded-[28px] p-6 sm:p-10 shadow-[0_25px_60px_-15px_rgba(117,69,245,0.12),0_10px_25px_-5px_rgba(0,0,0,0.03)] transition-all duration-400 ease-in-out hover:scale-[1.01] hover:border-primary/45 hover:shadow-[0_30px_75px_-15px_rgba(117,69,245,0.2),0_15px_30px_-5px_rgba(0,0,0,0.05)] relative group">
+            <div className="contents lg:block lg:col-span-7 lg:space-y-6">
+              <div className="order-2 bg-gradient-to-br from-white via-[#FAF9FF] to-primary/[0.04] border border-primary/25 rounded-[28px] p-6 sm:p-10 shadow-[0_25px_60px_-15px_rgba(117,69,245,0.12),0_10px_25px_-5px_rgba(0,0,0,0.03)] transition-all duration-400 ease-in-out hover:scale-[1.01] hover:border-primary/45 hover:shadow-[0_30px_75px_-15px_rgba(117,69,245,0.2),0_15px_30px_-5px_rgba(0,0,0,0.05)] relative group">
                 {/* Brand ambient glow orbs clipped cleanly to card frame */}
                 <div className="absolute inset-0 overflow-hidden rounded-[28px] pointer-events-none">
                   <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
@@ -594,7 +610,7 @@ export default function ContactClient() {
               </div>
 
               {/* Existing Client Feedback Section */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FAF9FF] via-white to-primary/[0.04] border border-primary/25 shadow-xs relative overflow-hidden group">
+              <div className="order-4 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FAF9FF] via-white to-primary/[0.04] border border-primary/25 shadow-xs relative overflow-hidden group">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <Star className="w-5 h-5 text-amber-500 fill-amber-400" />
