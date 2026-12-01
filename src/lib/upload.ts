@@ -8,6 +8,7 @@ const ALLOWED_FOLDERS = new Set([
   "industries",
   "selected_work",
   "trusted_founders",
+  "hero",
 ]);
 
 const MIME_TO_EXT: Record<string, string> = {

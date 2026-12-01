@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
+import { MaskedAvatars } from "./ui/masked-avatars";
 import {
   ProjectItem,
   TestimonialItem,
@@ -12,6 +13,9 @@ import {
   CompanyInfo,
   ClientQuery,
   DEFAULT_COMPANY_INFO,
+  DEFAULT_HERO_TRUST,
+  HeroTrustConfig,
+  HeroTrustAvatar,
   formatWhatsAppUrl,
   SelectedWorkItem,
   FounderStory,
@@ -2968,6 +2972,108 @@ export default function AdminClient({ initialAuthenticated = false }: { initialA
     }
   };
 
+  const getHeroTrust = (): HeroTrustConfig => ({
+    clientCount: companyInfo.heroTrust?.clientCount ?? DEFAULT_HERO_TRUST.clientCount,
+    clientLabel: companyInfo.heroTrust?.clientLabel ?? DEFAULT_HERO_TRUST.clientLabel,
+    rating: companyInfo.heroTrust?.rating ?? DEFAULT_HERO_TRUST.rating,
+    ratingLabel: companyInfo.heroTrust?.ratingLabel ?? DEFAULT_HERO_TRUST.ratingLabel,
+    avatars:
+      companyInfo.heroTrust?.avatars && companyInfo.heroTrust.avatars.length > 0
+        ? companyInfo.heroTrust.avatars
+        : DEFAULT_HERO_TRUST.avatars,
+  });
+
+  const updateHeroTrust = (patch: Partial<HeroTrustConfig>) => {
+    const current = getHeroTrust();
+    setCompanyInfo({
+      ...companyInfo,
+      heroTrust: { ...current, ...patch },
+    });
+  };
+
+  const handleHeroAvatarUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("error", "Avatar image is too large. Please pick an image under 5MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxDim = 400;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL("image/webp", 0.9);
+          const current = getHeroTrust();
+          const nextAvatars = current.avatars.map((item, i) =>
+            i === index ? { ...item, avatar: compressed } : item
+          );
+          updateHeroTrust({ avatars: nextAvatars });
+          showToast("success", `Avatar #${index + 1} ready! Click Save All Settings to publish.`);
+        }
+      };
+      if (typeof event.target?.result === "string") {
+        img.src = event.target.result;
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleAddHeroAvatar = () => {
+    const current = getHeroTrust();
+    if (current.avatars.length >= 6) {
+      showToast("error", "Maximum 6 avatars are allowed in the Hero trust strip.");
+      return;
+    }
+    const nextItem: HeroTrustAvatar = {
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop&q=80",
+      name: `Client ${current.avatars.length + 1}`,
+      alt: `UNIQUOVA Client Partner ${current.avatars.length + 1}`,
+    };
+    updateHeroTrust({ avatars: [...current.avatars, nextItem] });
+  };
+
+  const handleRemoveHeroAvatar = (index: number) => {
+    const current = getHeroTrust();
+    if (current.avatars.length <= 1) {
+      showToast("error", "Keep at least 1 client avatar in the Hero trust strip.");
+      return;
+    }
+    updateHeroTrust({
+      avatars: current.avatars.filter((_, i) => i !== index),
+    });
+  };
+
+  const handleMoveHeroAvatar = (index: number, direction: -1 | 1) => {
+    const current = getHeroTrust();
+    const target = index + direction;
+    if (target < 0 || target >= current.avatars.length) return;
+    const copy = [...current.avatars];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    updateHeroTrust({ avatars: copy });
+  };
+
   const handleSaveCompanyInfo = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!companyInfo.email.trim() || !companyInfo.primaryPhone.trim() || !companyInfo.address.trim()) {
@@ -2992,6 +3098,11 @@ export default function AdminClient({ initialAuthenticated = false }: { initialA
         if (data.companyInfo) {
           setCompanyInfo(data.companyInfo);
           if (typeof window !== "undefined") {
+            try {
+              sessionStorage.setItem("uniquova_company_info", JSON.stringify(data.companyInfo));
+            } catch {
+              // ignore storage errors
+            }
             window.dispatchEvent(
               new CustomEvent("companyInfoUpdated", { detail: data.companyInfo })
             );
@@ -7360,6 +7471,239 @@ export default function AdminClient({ initialAuthenticated = false }: { initialA
                     <span>
                       When a social network is toggled to <strong className="text-slate-700">Hidden</strong>, its circular icon is automatically removed from the live website footer.
                     </span>
+                  </div>
+                </div>
+
+                {/* CARD 7: Hero Trust Strip & Happy Client Avatars */}
+                <div className="p-6 sm:p-7 rounded-3xl bg-white border border-border shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
+                        <Users className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-base font-extrabold text-dark">
+                          7. Homepage Hero &ldquo;Happy Clients&rdquo; Avatars &amp; Rating
+                        </h3>
+                        <p className="text-xs text-dark-muted">
+                          Upload or replace the overlapping client avatar photos, client count, and star rating shown under the homepage CTA.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAddHeroAvatar}
+                      disabled={getHeroTrust().avatars.length >= 6}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-light hover:bg-primary/15 text-primary border border-primary/20 text-xs font-bold transition-all cursor-pointer disabled:opacity-40 self-start sm:self-auto"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Avatar ({getHeroTrust().avatars.length}/6)</span>
+                    </button>
+                  </div>
+
+                  {/* Live Preview Strip */}
+                  <div className="mb-6 p-4 rounded-2xl bg-[#FAF9FF] border border-primary/20">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-2.5 flex items-center gap-1.5">
+                      <Sparkles className="w-3 h-3" />
+                      <span>Live Homepage Hero Preview</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <MaskedAvatars
+                        size={36}
+                        border={2}
+                        column={26}
+                        offset={-2.5}
+                        avatars={getHeroTrust().avatars}
+                      />
+                      <div className="text-xs sm:text-sm font-semibold text-dark">
+                        Trusted by <span className="text-primary font-bold">{getHeroTrust().clientCount}</span>{" "}
+                        {getHeroTrust().clientLabel}
+                      </div>
+                      <div className="hidden sm:block text-border font-light">|</div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex text-amber-400">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                          ))}
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-dark">
+                          {getHeroTrust().rating}{" "}
+                          <span className="text-dark-muted font-normal">{getHeroTrust().ratingLabel}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Count & Rating Inputs */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div>
+                      <label className="block text-[11px] font-bold text-dark-muted uppercase tracking-wider mb-1.5">
+                        Client Count
+                      </label>
+                      <input
+                        type="text"
+                        value={getHeroTrust().clientCount}
+                        onChange={(e) => updateHeroTrust({ clientCount: e.target.value })}
+                        placeholder="200+"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-dark text-sm font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-dark-muted uppercase tracking-wider mb-1.5">
+                        Count Label
+                      </label>
+                      <input
+                        type="text"
+                        value={getHeroTrust().clientLabel}
+                        onChange={(e) => updateHeroTrust({ clientLabel: e.target.value })}
+                        placeholder="Happy Clients"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-dark text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-dark-muted uppercase tracking-wider mb-1.5">
+                        Star Rating
+                      </label>
+                      <input
+                        type="text"
+                        value={getHeroTrust().rating}
+                        onChange={(e) => updateHeroTrust({ rating: e.target.value })}
+                        placeholder="4.9/5"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-dark text-sm font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-dark-muted uppercase tracking-wider mb-1.5">
+                        Rating Sublabel
+                      </label>
+                      <input
+                        type="text"
+                        value={getHeroTrust().ratingLabel}
+                        onChange={(e) => updateHeroTrust({ ratingLabel: e.target.value })}
+                        placeholder="(Client Rating)"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-dark text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Avatar Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {getHeroTrust().avatars.map((item, idx) => (
+                      <div key={idx} className="p-4 rounded-2xl border border-border bg-softBg/40 space-y-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={item.avatar}
+                              alt={item.alt || item.name}
+                              className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs bg-primary-50 shrink-0"
+                            />
+                            <div>
+                              <span className="text-xs font-extrabold text-dark block">
+                                Avatar #{idx + 1}
+                              </span>
+                              <span className="text-[11px] text-dark-muted">
+                                Hover tooltip: {item.name || "Client"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleMoveHeroAvatar(idx, -1)}
+                              disabled={idx === 0}
+                              className="p-1.5 rounded-lg border border-border bg-white text-dark-muted hover:text-dark disabled:opacity-30 cursor-pointer"
+                              title="Move Earlier"
+                            >
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveHeroAvatar(idx, 1)}
+                              disabled={idx === getHeroTrust().avatars.length - 1}
+                              className="p-1.5 rounded-lg border border-border bg-white text-dark-muted hover:text-dark disabled:opacity-30 cursor-pointer"
+                              title="Move Later"
+                            >
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveHeroAvatar(idx)}
+                              disabled={getHeroTrust().avatars.length <= 1}
+                              className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-30 cursor-pointer"
+                              title="Remove Avatar"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className="block text-[10px] font-bold text-dark-muted uppercase tracking-wider mb-1">
+                              Hover Name *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={item.name}
+                              onChange={(e) => {
+                                const next = getHeroTrust().avatars.map((a, i) =>
+                                  i === idx ? { ...a, name: e.target.value } : a
+                                );
+                                updateHeroTrust({ avatars: next });
+                              }}
+                              placeholder="Ananya"
+                              className="w-full px-3 py-2 rounded-xl border border-border bg-white text-dark text-xs focus:border-primary outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold text-dark-muted uppercase tracking-wider mb-1">
+                              Image Alt Text
+                            </label>
+                            <input
+                              type="text"
+                              value={item.alt}
+                              onChange={(e) => {
+                                const next = getHeroTrust().avatars.map((a, i) =>
+                                  i === idx ? { ...a, alt: e.target.value } : a
+                                );
+                                updateHeroTrust({ avatars: next });
+                              }}
+                              placeholder="UNIQUOVA Client Partner"
+                              className="w-full px-3 py-2 rounded-xl border border-border bg-white text-dark text-xs focus:border-primary outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            required
+                            value={item.avatar}
+                            onChange={(e) => {
+                              const next = getHeroTrust().avatars.map((a, i) =>
+                                i === idx ? { ...a, avatar: e.target.value } : a
+                              );
+                              updateHeroTrust({ avatars: next });
+                            }}
+                            placeholder="https://... or /images/hero/..."
+                            className="flex-1 px-3 py-2 rounded-xl border border-border bg-white text-dark text-[11px] font-mono focus:border-primary outline-none truncate"
+                          />
+                          <label className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-primary-light border border-border hover:border-primary/30 text-dark hover:text-primary text-xs font-bold transition-all cursor-pointer">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Upload Photo</span>
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp,image/gif"
+                              onChange={(e) => handleHeroAvatarUpload(idx, e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 

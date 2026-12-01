@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import TrustedBy from "./TrustedBy";
 import { MaskedAvatars } from "@/components/ui/masked-avatars";
+import { CompanyInfo, DEFAULT_HERO_TRUST, HeroTrustConfig } from "@/data/agencyData";
 
 interface HeroProps {
   onOpenContact?: () => void;
@@ -22,6 +23,59 @@ interface HeroProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function Hero({ onOpenContact }: HeroProps) {
   const [activeCard, setActiveCard] = useState<string | null>(null);
+  const [heroTrust, setHeroTrust] = useState<HeroTrustConfig>(DEFAULT_HERO_TRUST);
+
+  useEffect(() => {
+    const applyInfo = (info?: CompanyInfo | null) => {
+      if (info?.heroTrust && Array.isArray(info.heroTrust.avatars) && info.heroTrust.avatars.length > 0) {
+        setHeroTrust(info.heroTrust);
+      }
+    };
+
+    try {
+      const cached = sessionStorage.getItem("uniquova_company_info");
+      if (cached) {
+        applyInfo(JSON.parse(cached) as CompanyInfo);
+      }
+    } catch {
+      // ignore storage read errors
+    }
+
+    const loadFromApi = () => {
+      fetch("/api/company-info", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.success && data.companyInfo) {
+            applyInfo(data.companyInfo as CompanyInfo);
+            try {
+              sessionStorage.setItem("uniquova_company_info", JSON.stringify(data.companyInfo));
+            } catch {
+              // ignore storage write errors
+            }
+          }
+        })
+        .catch(() => {});
+    };
+
+    loadFromApi();
+
+    const handleCustomUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<CompanyInfo>).detail;
+      if (detail) applyInfo(detail);
+    };
+    const handleStorageUpdate = (e: StorageEvent) => {
+      if (e.key === "companyInfoUpdated") {
+        loadFromApi();
+      }
+    };
+
+    window.addEventListener("companyInfoUpdated", handleCustomUpdate);
+    window.addEventListener("storage", handleStorageUpdate);
+    return () => {
+      window.removeEventListener("companyInfoUpdated", handleCustomUpdate);
+      window.removeEventListener("storage", handleStorageUpdate);
+    };
+  }, []);
 
   // Floating service cards exactly matching the reference image
   const floatingCards = [
@@ -144,37 +198,13 @@ export default function Hero({ onOpenContact }: HeroProps) {
                 border={2}
                 column={26}
                 offset={-2.5}
-                avatars={[
-                  {
-                    avatar:
-                      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80",
-                    name: "Ananya",
-                    alt: "UNIQUOVA Client Partner — E-commerce Brand Founder",
-                  },
-                  {
-                    avatar:
-                      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80",
-                    name: "Marcus",
-                    alt: "UNIQUOVA Client Partner — Tech Enterprise Director",
-                  },
-                  {
-                    avatar:
-                      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&auto=format&fit=crop&q=80",
-                    name: "Elena",
-                    alt: "UNIQUOVA Client Partner — D2C Brand Leader",
-                  },
-                  {
-                    avatar:
-                      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&auto=format&fit=crop&q=80",
-                    name: "Pooja",
-                    alt: "UNIQUOVA Client Partner — Global Retail Executive",
-                  },
-                ]}
+                avatars={heroTrust.avatars}
               />
 
               {/* Verified Count */}
               <div className="text-xs sm:text-sm font-semibold text-dark">
-                Trusted by <span className="text-primary font-bold">200+</span> Happy Clients
+                Trusted by <span className="text-primary font-bold">{heroTrust.clientCount}</span>{" "}
+                {heroTrust.clientLabel}
               </div>
 
               <div className="hidden sm:block text-border font-light">|</div>
@@ -187,8 +217,10 @@ export default function Hero({ onOpenContact }: HeroProps) {
                   ))}
                 </div>
                 <span className="text-xs sm:text-sm font-bold text-dark">
-                  4.9/5{" "}
-                  <span className="text-dark-muted font-normal">(Client Rating)</span>
+                  {heroTrust.rating}{" "}
+                  {heroTrust.ratingLabel && (
+                    <span className="text-dark-muted font-normal">{heroTrust.ratingLabel}</span>
+                  )}
                 </span>
               </div>
             </div>

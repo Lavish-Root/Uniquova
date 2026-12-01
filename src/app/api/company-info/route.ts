@@ -2,9 +2,15 @@ import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import { z } from "zod";
-import { CompanyInfo, DEFAULT_COMPANY_INFO } from "@/data/agencyData";
+import {
+  CompanyInfo,
+  DEFAULT_COMPANY_INFO,
+  DEFAULT_HERO_TRUST,
+  HeroTrustConfig,
+} from "@/data/agencyData";
 import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
-import { safeUrlSchema } from "@/lib/validation";
+import { isSafeUrl, safeUrlSchema } from "@/lib/validation";
+import { saveBase64Image, MAX_AVATAR_IMAGE_BYTES } from "@/lib/upload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +26,28 @@ const COMPANY_INFO_FILE = path.join(process.cwd(), "src", "data", "companyInfo.j
 const socialLinkSchema = z.object({
   url: safeUrlSchema.optional(),
   enabled: z.boolean().optional(),
+});
+
+const heroAvatarSchema = z.object({
+  avatar: z
+    .string()
+    .trim()
+    .min(1, "Avatar image is required.")
+    .max(1_500_000)
+    .refine(
+      (val) => val.startsWith("data:image/") || isSafeUrl(val),
+      { message: "Avatar must be an uploaded image or valid http(s)/relative URL." }
+    ),
+  name: z.string().trim().min(1, "Client name is required.").max(40),
+  alt: z.string().trim().max(160).optional().default(""),
+});
+
+const heroTrustSchema = z.object({
+  clientCount: z.string().trim().min(1).max(30),
+  clientLabel: z.string().trim().min(1).max(60),
+  rating: z.string().trim().min(1).max(20),
+  ratingLabel: z.string().trim().max(60).optional().default("(Client Rating)"),
+  avatars: z.array(heroAvatarSchema).min(1, "Keep at least 1 avatar.").max(6, "Maximum 6 avatars allowed."),
 });
 
 const companyInfoUpdateSchema = z.object({
@@ -42,6 +70,7 @@ const companyInfoUpdateSchema = z.object({
       facebook: socialLinkSchema.optional(),
     })
     .optional(),
+  heroTrust: heroTrustSchema.optional(),
 });
 
 async function readCompanyInfo(): Promise<CompanyInfo> {
@@ -80,6 +109,16 @@ async function readCompanyInfo(): Promise<CompanyInfo> {
               ? Boolean(parsed.socialLinks.facebook.enabled)
               : true,
         },
+      },
+      heroTrust: {
+        clientCount: parsed.heroTrust?.clientCount || DEFAULT_HERO_TRUST.clientCount,
+        clientLabel: parsed.heroTrust?.clientLabel || DEFAULT_HERO_TRUST.clientLabel,
+        rating: parsed.heroTrust?.rating || DEFAULT_HERO_TRUST.rating,
+        ratingLabel: parsed.heroTrust?.ratingLabel !== undefined ? parsed.heroTrust.ratingLabel : DEFAULT_HERO_TRUST.ratingLabel,
+        avatars:
+          Array.isArray(parsed.heroTrust?.avatars) && parsed.heroTrust.avatars.length > 0
+            ? parsed.heroTrust.avatars
+            : DEFAULT_HERO_TRUST.avatars,
       },
     };
   } catch {
@@ -139,6 +178,34 @@ async function handleUpdate(request: Request) {
     const body = parsed.data;
     const existing = await readCompanyInfo();
 
+    let nextHeroTrust: HeroTrustConfig = existing.heroTrust || DEFAULT_HERO_TRUST;
+    if (body.heroTrust) {
+      try {
+        const processedAvatars = await Promise.all(
+          body.heroTrust.avatars.map(async (item, index) => ({
+            avatar: await saveBase64Image(item.avatar, "hero", `client_${index + 1}`, MAX_AVATAR_IMAGE_BYTES),
+            name: item.name,
+            alt: item.alt || `${item.name} — UNIQUOVA Client Partner`,
+          }))
+        );
+        nextHeroTrust = {
+          clientCount: body.heroTrust.clientCount,
+          clientLabel: body.heroTrust.clientLabel,
+          rating: body.heroTrust.rating,
+          ratingLabel: body.heroTrust.ratingLabel ?? DEFAULT_HERO_TRUST.ratingLabel,
+          avatars: processedAvatars,
+        };
+      } catch (uploadErr) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: uploadErr instanceof Error ? uploadErr.message : "Invalid avatar image upload.",
+          },
+          { status: 400, headers: NO_CACHE_HEADERS }
+        );
+      }
+    }
+
     const updated: CompanyInfo = {
       email: body.email || existing.email,
       emailLabel: body.emailLabel !== undefined ? body.emailLabel : existing.emailLabel || "Inquiries & RFPs",
@@ -157,6 +224,7 @@ async function handleUpdate(request: Request) {
       officeName: body.officeName || existing.officeName,
       address: body.address || existing.address,
       tagline: body.tagline || existing.tagline,
+      heroTrust: nextHeroTrust,
       socialLinks: {
         linkedin: {
           url: body.socialLinks?.linkedin?.url ?? existing.socialLinks?.linkedin?.url ?? "https://linkedin.com",

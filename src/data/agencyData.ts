@@ -1089,6 +1089,20 @@ export interface SocialLinks {
   facebook: SocialLinkItem;
 }
 
+export interface HeroTrustAvatar {
+  avatar: string;
+  name: string;
+  alt: string;
+}
+
+export interface HeroTrustConfig {
+  clientCount: string;
+  clientLabel: string;
+  rating: string;
+  ratingLabel: string;
+  avatars: HeroTrustAvatar[];
+}
+
 export interface CompanyInfo {
   email: string;
   emailLabel?: string;
@@ -1102,8 +1116,42 @@ export interface CompanyInfo {
   address: string;
   tagline: string;
   socialLinks?: SocialLinks;
+  heroTrust?: HeroTrustConfig;
   lastUpdated?: string;
 }
+
+export const DEFAULT_HERO_TRUST: HeroTrustConfig = {
+  clientCount: "200+",
+  clientLabel: "Happy Clients",
+  rating: "4.9/5",
+  ratingLabel: "(Client Rating)",
+  avatars: [
+    {
+      avatar:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80",
+      name: "Ananya",
+      alt: "UNIQUOVA Client Partner — E-commerce Brand Founder",
+    },
+    {
+      avatar:
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80",
+      name: "Marcus",
+      alt: "UNIQUOVA Client Partner — Tech Enterprise Director",
+    },
+    {
+      avatar:
+        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&auto=format&fit=crop&q=80",
+      name: "Elena",
+      alt: "UNIQUOVA Client Partner — D2C Brand Leader",
+    },
+    {
+      avatar:
+        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&auto=format&fit=crop&q=80",
+      name: "Pooja",
+      alt: "UNIQUOVA Client Partner — Global Retail Executive",
+    },
+  ],
+};
 
 export const DEFAULT_COMPANY_INFO: CompanyInfo = {
   email: "hello@uniquova.com",
@@ -1123,6 +1171,7 @@ export const DEFAULT_COMPANY_INFO: CompanyInfo = {
     instagram: { url: "https://instagram.com", enabled: true },
     facebook: { url: "https://facebook.com", enabled: true },
   },
+  heroTrust: DEFAULT_HERO_TRUST,
   lastUpdated: "2026-11-17T03:00:00.000Z",
 };
 
