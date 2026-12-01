@@ -113,7 +113,7 @@ export default function ContactCTA({ onOpenContact }: ContactCTAProps) {
             />
 
             {/* Actions Row */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={onOpenContact}
@@ -133,18 +133,6 @@ export default function ContactCTA({ onOpenContact }: ContactCTAProps) {
                 <MessageSquare className="w-5 h-5 text-emerald-400" />
                 <span>Chat on WhatsApp</span>
               </a>
-            </div>
-
-            {/* Fast Response Guarantee */}
-            <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-purple-200/80 font-medium pt-8 border-t border-white/10">
-              <span className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Discovery calls scheduled within 24 hours
-              </span>
-              <span className="hidden sm:inline text-white/30">•</span>
-              <span>Free scope assessment &amp; technical audit</span>
-              <span className="hidden sm:inline text-white/30">•</span>
-              <span>Direct NDA available upon request</span>
             </div>
           </div>
         </div>

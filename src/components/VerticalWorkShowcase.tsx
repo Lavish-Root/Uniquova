@@ -626,10 +626,6 @@ export default function VerticalWorkShowcase({
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#7545F5]/30 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-[#8B5CF6]/30 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#7545F5]/30 text-[#D8B4FE] text-xs font-bold uppercase tracking-wider mb-4 border border-[#7545F5]/45 relative z-10">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Next-Generation Architecture</span>
-              </div>
               <h3 className="text-xl sm:text-3xl font-extrabold text-white mb-3 relative z-10">
                 Ready to build something iconic together?
               </h3>
