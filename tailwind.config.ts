@@ -38,9 +38,10 @@ const config: Config = {
         softBg: "#FAF9FF",
       },
       fontFamily: {
-        sans: ['var(--font-liberation-serif)', '"Liberation Serif"', 'Georgia', 'serif', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-liberation-serif)', '"Liberation Serif"', 'Georgia', 'serif'],
-        primary: ['var(--font-liberation-serif)', '"Liberation Serif"', 'Georgia', 'serif'],
+        sans: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
+        primary: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
+        secondary: ['"Google Sans"', '"Times New Roman"', 'Times', 'serif'],
+        serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
       },
       boxShadow: {
         'glow-sm': "0 4px 15px rgba(117, 69, 245, 0.15)",

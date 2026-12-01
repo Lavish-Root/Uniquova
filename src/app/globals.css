@@ -1,12 +1,4 @@
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('/fonts/LiberationSerif-Regular.ttf') format('truetype');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -29,12 +21,29 @@
   }
 
   body {
-    font-family: var(--font-liberation-serif), "Liberation Serif", Georgia, serif;
+    font-family: "Times New Roman", Times, Georgia, serif;
     color: var(--primary-text);
     background-color: #FFFFFF;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Times New Roman", Times, Georgia, serif;
+  }
+
+  p,
+  li,
+  input,
+  textarea,
+  select {
+    font-family: "Google Sans", "Times New Roman", Times, serif;
   }
 
   ::selection {
@@ -92,6 +101,7 @@
   0% {
     transform: translateX(0);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -106,6 +116,7 @@
   0% {
     transform: translateY(0);
   }
+
   100% {
     transform: translateY(-50%);
   }
@@ -115,6 +126,7 @@
   0% {
     transform: translateY(-50%);
   }
+
   100% {
     transform: translateY(0);
   }
@@ -170,13 +182,16 @@
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #FAF9FF;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #C4ACFD;
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #7545F5;
 }
@@ -188,6 +203,7 @@
   width: 0 !important;
   height: 0 !important;
 }
+
 .no-scrollbar,
 .scrollbar-none {
   -ms-overflow-style: none !important;
@@ -200,8 +216,8 @@
 .clay-card {
   background-color: #FAF8FF;
   border-radius: 32px;
-  box-shadow: 
-    12px 12px 28px rgba(180, 165, 220, 0.22), 
+  box-shadow:
+    12px 12px 28px rgba(180, 165, 220, 0.22),
     -10px -10px 24px rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.8);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -209,47 +225,48 @@
 
 .clay-card-hover:hover {
   transform: translateY(-6px);
-  box-shadow: 
-    18px 18px 36px rgba(117, 69, 245, 0.16), 
+  box-shadow:
+    18px 18px 36px rgba(117, 69, 245, 0.16),
     -14px -14px 28px rgba(255, 255, 255, 1);
 }
 
 .clay-inset {
   background-color: #FAF8FF;
-  box-shadow: 
-    inset 4px 4px 8px rgba(180, 165, 220, 0.25), 
+  box-shadow:
+    inset 4px 4px 8px rgba(180, 165, 220, 0.25),
     inset -4px -4px 8px rgba(255, 255, 255, 0.95);
 }
 
 .clay-btn {
   transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   background-color: #FAF8FF;
-  box-shadow: 
-    6px 6px 12px rgba(180, 165, 220, 0.25), 
+  box-shadow:
+    6px 6px 12px rgba(180, 165, 220, 0.25),
     -6px -6px 12px rgba(255, 255, 255, 0.95);
   color: #4a5568;
 }
 
-.clay-btn:active, .clay-btn.active {
+.clay-btn:active,
+.clay-btn.active {
   transform: scale(0.96);
   color: #7545F5;
-  box-shadow: 
-    inset 4px 4px 8px rgba(117, 69, 245, 0.2), 
+  box-shadow:
+    inset 4px 4px 8px rgba(117, 69, 245, 0.2),
     inset -4px -4px 8px rgba(255, 255, 255, 0.95);
 }
 
 .clay-btn-primary {
   background-color: #7545F5;
   color: white;
-  box-shadow: 
-    6px 6px 14px rgba(117, 69, 245, 0.4), 
+  box-shadow:
+    6px 6px 14px rgba(117, 69, 245, 0.4),
     -6px -6px 14px rgba(255, 255, 255, 0.8);
   transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .clay-btn-primary:active {
   transform: scale(0.96);
-  box-shadow: 
+  box-shadow:
     inset 4px 4px 8px rgba(0, 0, 0, 0.25);
 }
 
@@ -257,10 +274,13 @@
   overflow: hidden;
   border-radius: 24px;
 }
+
 .img-zoom-wrapper img {
   transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
-.clay-card:hover .img-zoom-wrapper img, .img-zoom-wrapper:hover img {
+
+.clay-card:hover .img-zoom-wrapper img,
+.img-zoom-wrapper:hover img {
   transform: scale(1.08);
 }
 
@@ -268,28 +288,29 @@
    3D Blinking Glow Animation for Hero Screen Logo
    ==================================================== */
 @keyframes logo3dBlinkGlow {
-  0%, 100% {
-    filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6))
-            drop-shadow(0 0 16px rgba(117, 69, 245, 0.5))
-            drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6)) drop-shadow(0 0 16px rgba(117, 69, 245, 0.5)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
     transform: scale(0.97) translateY(0px);
     opacity: 0.88;
   }
+
   50% {
-    filter: drop-shadow(0 0 14px rgba(216, 180, 254, 1))
-            drop-shadow(0 0 32px rgba(117, 69, 245, 0.95))
-            drop-shadow(0 0 48px rgba(138, 92, 246, 0.8))
-            drop-shadow(0 12px 24px rgba(0, 0, 0, 0.9));
+    filter: drop-shadow(0 0 14px rgba(216, 180, 254, 1)) drop-shadow(0 0 32px rgba(117, 69, 245, 0.95)) drop-shadow(0 0 48px rgba(138, 92, 246, 0.8)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.9));
     transform: scale(1.06) translateY(-2px);
     opacity: 1;
   }
 }
 
 @keyframes aura3dPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.8);
     opacity: 0.3;
   }
+
   50% {
     transform: scale(1.25);
     opacity: 0.75;
@@ -560,10 +581,15 @@
 
 /* Soft circular contact aura beneath 'U' and 'I' (deepens on impact) */
 @keyframes uqContactAuraU {
-  0%, 44%, 72%, 100% {
+
+  0%,
+  44%,
+  72%,
+  100% {
     transform: translate(-50%, 0) scale(0.75);
     opacity: 0.22;
   }
+
   50% {
     transform: translate(-50%, 0) scale(1.35);
     opacity: 0.75;
@@ -571,15 +597,20 @@
 }
 
 @keyframes uqContactAuraI {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(-50%, 0) scale(1.25);
     opacity: 0.65;
   }
+
   4% {
     transform: translate(-50%, 0) scale(1.35);
     opacity: 0.75;
   }
-  26%, 92% {
+
+  26%,
+  92% {
     transform: translate(-50%, 0) scale(0.75);
     opacity: 0.22;
   }
@@ -590,6 +621,7 @@
     opacity: 0;
     transform: scale(0.95) translateY(6px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -681,10 +713,12 @@
     transform: scale(1);
     opacity: 0.75;
   }
+
   20% {
     transform: scale(1.85);
     opacity: 0;
   }
+
   100% {
     transform: scale(1.85);
     opacity: 0;

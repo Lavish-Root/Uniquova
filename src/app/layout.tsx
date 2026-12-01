@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import Analytics from "@/components/Analytics";
 import FloatingWhatsAppButton from "@/components/FloatingWhatsAppButton";
 import GlobalPageLoader from "@/components/GlobalPageLoader";
-
-const liberationSerif = localFont({
-  src: "./fonts/LiberationSerif-Regular.ttf",
-  variable: "--font-liberation-serif",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://uniquova.com"),
@@ -80,7 +73,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${liberationSerif.variable} font-sans bg-white text-dark antialiased selection:bg-primary/20 selection:text-primary-dark`}>
+      <body className="font-sans bg-white text-dark antialiased selection:bg-primary/20 selection:text-primary-dark">
         <GlobalPageLoader />
         {children}
         <FloatingWhatsAppButton />
