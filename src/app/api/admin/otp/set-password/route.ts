@@ -47,9 +47,19 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!newPassword || typeof newPassword !== "string" || newPassword.trim().length < 8 || newPassword.trim().length > 128) {
+    const trimmedPassword = typeof newPassword === "string" ? newPassword.trim() : "";
+    if (
+      !trimmedPassword ||
+      trimmedPassword.length < 12 ||
+      trimmedPassword.length > 128 ||
+      !/[A-Za-z]/.test(trimmedPassword) ||
+      !/[0-9]/.test(trimmedPassword)
+    ) {
       return NextResponse.json(
-        { success: false, message: "New password must be between 8 and 128 characters long." },
+        {
+          success: false,
+          message: "New password must be 12–128 characters and include both letters and numbers.",
+        },
         { status: 400 }
       );
     }
@@ -92,7 +102,7 @@ export async function POST(request: Request) {
     const currentConfig = await readAdminConfig();
     const updatedConfig = {
       adminEmail: currentConfig.adminEmail || process.env.ADMIN_EMAIL || "",
-      passwordHash: hashPassword(newPassword.trim()),
+      passwordHash: hashPassword(trimmedPassword),
       sessionInvalidBefore: Date.now(),
       lastUpdated: new Date().toISOString(),
     };

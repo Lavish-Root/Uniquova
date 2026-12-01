@@ -96,8 +96,8 @@ export function sha256(value: string): string {
 }
 
 function getSessionSecret(): string {
-  const base = process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || "";
-  if (!base) {
+  const base = process.env.SESSION_SECRET || "";
+  if (!base || base.length < 16) {
     return "";
   }
   return crypto.createHmac("sha256", base).update("uniquova-session-key-v1").digest("hex");
@@ -262,47 +262,114 @@ export function getClientIp(request: Request): string {
   return "local";
 }
 
+const memoryRateLimits = new Map<string, RateLimitEntry>();
+let rateLimitQueue: Promise<unknown> = Promise.resolve();
+
+async function checkRedisRateLimit(
+  key: string,
+  maxRequests: number,
+  windowMs: number
+): Promise<{ allowed: boolean; retryAfterSeconds: number } | null> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+
+  try {
+    const redisKey = `ratelimit:${key}`;
+    const res = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", redisKey],
+        ["PTTL", redisKey],
+      ]),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Array<{ result?: number }>;
+    const count = Number(data?.[0]?.result ?? 1);
+    let pttl = Number(data?.[1]?.result ?? -1);
+    if (pttl < 0) {
+      await fetch(`${url.replace(/\/$/, "")}/pexpire/${encodeURIComponent(redisKey)}/${windowMs}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+      pttl = windowMs;
+    }
+    if (count > maxRequests) {
+      return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil(pttl / 1000)) };
+    }
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch {
+    return null;
+  }
+}
+
 export async function checkRateLimit(
   key: string,
   maxRequests: number,
   windowMs: number
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const now = Date.now();
-  let store: Record<string, RateLimitEntry> = {};
+  const redisResult = await checkRedisRateLimit(key, maxRequests, windowMs);
+  if (redisResult) return redisResult;
 
-  try {
-    const raw = await fs.readFile(RATE_LIMIT_FILE, "utf-8");
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") {
-      store = parsed;
+  const run = async (): Promise<{ allowed: boolean; retryAfterSeconds: number }> => {
+    const now = Date.now();
+    let store: Record<string, RateLimitEntry> = {};
+
+    try {
+      const raw = await fs.readFile(RATE_LIMIT_FILE, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        store = parsed;
+      }
+    } catch {
+      store = {};
     }
-  } catch {
-    store = {};
-  }
 
-  // Prune expired entries
-  for (const k of Object.keys(store)) {
-    if (!store[k] || store[k].resetAt <= now) {
-      delete store[k];
+    // Merge warm in-memory state so read-only filesystems still enforce limits
+    for (const [k, v] of memoryRateLimits.entries()) {
+      if (v.resetAt <= now) {
+        memoryRateLimits.delete(k);
+      } else if (!store[k] || store[k].resetAt <= now || v.count > store[k].count) {
+        store[k] = v;
+      }
     }
-  }
 
-  const current = store[key];
-  if (!current || current.resetAt <= now) {
-    store[key] = { count: 1, resetAt: now + windowMs };
-    await fs.writeFile(RATE_LIMIT_FILE, JSON.stringify(store), "utf-8").catch(() => { });
+    // Prune expired entries
+    for (const k of Object.keys(store)) {
+      if (!store[k] || store[k].resetAt <= now) {
+        delete store[k];
+      }
+    }
+
+    const current = store[key];
+    if (!current || current.resetAt <= now) {
+      const next = { count: 1, resetAt: now + windowMs };
+      store[key] = next;
+      memoryRateLimits.set(key, next);
+      await fs.writeFile(RATE_LIMIT_FILE, JSON.stringify(store), "utf-8").catch(() => {});
+      return { allowed: true, retryAfterSeconds: 0 };
+    }
+
+    if (current.count >= maxRequests) {
+      memoryRateLimits.set(key, current);
+      const retryAfterSeconds = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
+      return { allowed: false, retryAfterSeconds };
+    }
+
+    const updated = { count: current.count + 1, resetAt: current.resetAt };
+    store[key] = updated;
+    memoryRateLimits.set(key, updated);
+    await fs.writeFile(RATE_LIMIT_FILE, JSON.stringify(store), "utf-8").catch(() => {});
     return { allowed: true, retryAfterSeconds: 0 };
-  }
+  };
 
-  if (current.count >= maxRequests) {
-    const retryAfterSeconds = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
-    return { allowed: false, retryAfterSeconds };
-  }
-
-  current.count += 1;
-  store[key] = current;
-  await fs.writeFile(RATE_LIMIT_FILE, JSON.stringify(store), "utf-8").catch(() => { });
-  return { allowed: true, retryAfterSeconds: 0 };
+  const resultPromise = rateLimitQueue.then(run, run);
+  rateLimitQueue = resultPromise.catch(() => {});
+  return resultPromise;
 }
 
 export function maskIp(ip: string): string {

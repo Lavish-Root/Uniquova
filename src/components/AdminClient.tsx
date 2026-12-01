@@ -3087,8 +3087,8 @@ export default function AdminClient({ initialAuthenticated = false }: { initialA
     e.preventDefault();
     setPwError("");
 
-    if (!newPassword || newPassword.length < 8) {
-      setPwError("New password must be at least 8 characters long.");
+    if (!newPassword || newPassword.trim().length < 12 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      setPwError("New password must be at least 12 characters and include letters and numbers.");
       return;
     }
 
@@ -11718,7 +11718,7 @@ function OtpPasswordResetModal({
             {/* New Password */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-1.5">
-                New Admin Password (min 6 characters) *
+                New Admin Password (min 12 characters, letters + numbers) *
               </label>
               <div className="relative">
                 <input
