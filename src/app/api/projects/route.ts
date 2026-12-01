@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
+import { z } from "zod";
 import { ProjectItem } from "@/data/agencyData";
+import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
+import { saveBase64Image } from "@/lib/upload";
+import { safeUrlSchema, slicePaginated } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,28 +18,31 @@ const NO_CACHE_HEADERS = {
 };
 
 const PROJECTS_FILE = path.join(process.cwd(), "src", "data", "projects.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
+const metricSchema = z.object({
+  label: z.string().trim().max(80),
+  value: z.string().trim().max(80),
+});
 
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
+const projectCreateSchema = z.object({
+  title: z.string().trim().min(1, "Title, category, client, and description are required.").max(180),
+  serviceCategory: z.string().trim().min(1, "Title, category, client, and description are required.").max(100),
+  client: z.string().trim().min(1, "Title, category, client, and description are required.").max(120),
+  description: z.string().trim().min(1, "Title, category, client, and description are required.").max(5000),
+  vercelUrl: safeUrlSchema.optional(),
+  githubUrl: safeUrlSchema.optional(),
+  mediaType: z.enum(["image", "video"]).optional(),
+  mediaUrl: z.string().max(8_000_000).optional(),
+  technologies: z.array(z.string().trim().max(60)).max(30).optional(),
+  impact: z.string().trim().max(300).optional(),
+  metrics: z.array(metricSchema).max(10).optional(),
+  featured: z.boolean().optional(),
+  gallery: z.union([z.array(z.string().max(8_000_000)).max(30), z.string().max(2_000_000)]).optional(),
+});
+
+const projectUpdateSchema = projectCreateSchema.partial().extend({
+  id: z.string().trim().min(1, "Project ID is required for update.").max(100),
+});
 
 async function readProjects(): Promise<ProjectItem[]> {
   try {
@@ -45,198 +53,185 @@ async function readProjects(): Promise<ProjectItem[]> {
   }
 }
 
-async function saveBase64Image(dataUri: string, folder: string, prefix: string): Promise<string> {
-  if (!dataUri || typeof dataUri !== "string" || !dataUri.startsWith("data:image/")) {
-    return dataUri;
-  }
-  const match = dataUri.match(/^data:image\/([a-zA-Z0-9+-]+);base64,(.+)$/);
-  if (!match) return dataUri;
-  const ext = match[1] === "jpeg" ? "jpg" : match[1];
-  const filename = `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
-  const targetDir = path.join(process.cwd(), "public", "images", folder);
-  await fs.mkdir(targetDir, { recursive: true });
-  const targetPath = path.join(targetDir, filename);
-  const buffer = Buffer.from(match[2], "base64");
-  await fs.writeFile(targetPath, buffer);
-  return `/images/${folder}/${filename}`;
-}
-
 async function writeProjects(projects: ProjectItem[]): Promise<void> {
   await fs.writeFile(PROJECTS_FILE, JSON.stringify(projects, null, 2), "utf-8");
 }
 
-// GET: Fetch all projects
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const projects = await readProjects();
-    return NextResponse.json({ success: true, projects }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to load projects" },
+      { success: true, projects: slicePaginated(projects, request.url, 100, 100), total: projects.length },
+      { headers: NO_CACHE_HEADERS }
+    );
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to load projects" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
 
-// POST: Add new project (Admin Only)
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "projects_create", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Valid admin credentials required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const {
-      title,
-      serviceCategory,
-      client,
-      description,
-      vercelUrl,
-      githubUrl,
-      mediaType,
-      mediaUrl,
-      technologies,
-      impact,
-      metrics,
-      featured,
-      gallery,
-    } = body;
-
-    if (!title || !serviceCategory || !client || !description) {
+    const body = await request.json().catch(() => null);
+    const parsed = projectCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Title, category, client, and description are required." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid project payload." },
         { status: 400 }
       );
     }
 
-    const galleryArray = Array.isArray(gallery)
-      ? gallery.filter(Boolean)
-      : (typeof gallery === "string"
-          ? gallery.split("\n").map((s: string) => s.trim()).filter(Boolean)
-          : []);
+    const data = parsed.data;
+    const galleryArray = Array.isArray(data.gallery)
+      ? data.gallery.filter(Boolean)
+      : typeof data.gallery === "string"
+        ? data.gallery
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
 
     const processedMediaUrl = await saveBase64Image(
-      mediaUrl || "/images/services/web_dev_bg.jpg",
+      data.mediaUrl || "/images/services/web_dev_bg.jpg",
       "portfolio",
       "media"
     );
 
     const processedGallery = await Promise.all(
-      (galleryArray.length > 0 ? galleryArray : [processedMediaUrl]).map(
-        (img: string, idx: number) =>
-          saveBase64Image(img, "portfolio", `deliverable_${String(idx + 1).padStart(2, "0")}`)
+      (galleryArray.length > 0 ? galleryArray : [processedMediaUrl]).map((img, idx) =>
+        saveBase64Image(img, "portfolio", `deliverable_${String(idx + 1).padStart(2, "0")}`)
       )
     );
 
     const newProject: ProjectItem = {
-      id: `proj_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      title: title.trim(),
-      serviceCategory: serviceCategory.trim(),
-      client: client.trim(),
-      description: description.trim(),
-      vercelUrl: vercelUrl ? vercelUrl.trim() : "",
-      githubUrl: githubUrl ? githubUrl.trim() : "",
-      mediaType: mediaType === "video" ? "video" : "image",
+      id: `proj_${crypto.randomUUID().slice(0, 8)}`,
+      title: data.title,
+      serviceCategory: data.serviceCategory,
+      client: data.client,
+      description: data.description,
+      vercelUrl: data.vercelUrl?.trim() || "",
+      githubUrl: data.githubUrl?.trim() || "",
+      mediaType: data.mediaType === "video" ? "video" : "image",
       mediaUrl: processedMediaUrl,
-      technologies: Array.isArray(technologies) ? technologies : [],
-      impact: impact ? impact.trim() : "Proven Business Growth",
-      metrics: Array.isArray(metrics) ? metrics : [],
-      featured: Boolean(featured),
+      technologies: data.technologies || [],
+      impact: data.impact || "Proven Business Growth",
+      metrics: data.metrics || [],
+      featured: Boolean(data.featured),
       gallery: processedGallery,
       createdAt: new Date().toISOString(),
     };
 
     const projects = await readProjects();
-    // Prepend new project so it appears first
     projects.unshift(newProject);
     await writeProjects(projects);
+    logSecurityEvent({ event: "projects_create", status: "success", ip, details: newProject.id });
 
     return NextResponse.json({
       success: true,
       message: "Project published successfully",
       project: newProject,
     });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to add project" },
-      { status: 500 }
-    );
+  } catch (err) {
+    const msg = err instanceof Error && err.message.includes("image") ? err.message : "Failed to add project";
+    return NextResponse.json({ success: false, message: msg }, { status: 400 });
   }
 }
 
-// PUT: Update an existing project (Admin Only)
 export async function PUT(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "projects_update", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Valid admin credentials required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const { id, ...updates } = body;
-
-    if (!id) {
+    const body = await request.json().catch(() => null);
+    const parsed = projectUpdateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Project ID is required for update." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid update payload." },
         { status: 400 }
       );
     }
 
+    const { id, ...updates } = parsed.data;
     const projects = await readProjects();
     const index = projects.findIndex((p) => p.id === id);
-
     if (index === -1) {
-      return NextResponse.json(
-        { success: false, message: "Project not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Project not found." }, { status: 404 });
     }
 
-    const processedUpdates = { ...updates };
-    if (processedUpdates.mediaUrl) {
-      processedUpdates.mediaUrl = await saveBase64Image(processedUpdates.mediaUrl, "portfolio", "media");
-    }
-    if (processedUpdates.gallery && Array.isArray(processedUpdates.gallery)) {
-      processedUpdates.gallery = await Promise.all(
-        processedUpdates.gallery.map((img: string, idx: number) =>
+    const existing = projects[index];
+    const processedMediaUrl = updates.mediaUrl
+      ? await saveBase64Image(updates.mediaUrl, "portfolio", "media")
+      : existing.mediaUrl;
+
+    let processedGallery = existing.gallery;
+    if (updates.gallery !== undefined) {
+      const rawArr = Array.isArray(updates.gallery)
+        ? updates.gallery.filter(Boolean)
+        : updates.gallery
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+      processedGallery = await Promise.all(
+        rawArr.map((img, idx) =>
           saveBase64Image(img, "portfolio", `deliverable_${String(idx + 1).padStart(2, "0")}`)
         )
       );
     }
 
     projects[index] = {
-      ...projects[index],
-      ...processedUpdates,
-      id, // Preserve original ID
+      ...existing,
+      title: updates.title ?? existing.title,
+      serviceCategory: updates.serviceCategory ?? existing.serviceCategory,
+      client: updates.client ?? existing.client,
+      description: updates.description ?? existing.description,
+      vercelUrl: updates.vercelUrl !== undefined ? updates.vercelUrl.trim() : existing.vercelUrl,
+      githubUrl: updates.githubUrl !== undefined ? updates.githubUrl.trim() : existing.githubUrl,
+      mediaType: updates.mediaType ?? existing.mediaType,
+      mediaUrl: processedMediaUrl,
+      technologies: updates.technologies ?? existing.technologies,
+      impact: updates.impact ?? existing.impact,
+      metrics: updates.metrics ?? existing.metrics,
+      featured: updates.featured !== undefined ? updates.featured : existing.featured,
+      gallery: processedGallery,
+      id,
     };
 
     await writeProjects(projects);
+    logSecurityEvent({ event: "projects_update", status: "success", ip, details: id });
 
     return NextResponse.json({
       success: true,
       message: "Project updated successfully",
       project: projects[index],
     });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to update project" },
-      { status: 500 }
-    );
+  } catch (err) {
+    const msg = err instanceof Error && err.message.includes("image") ? err.message : "Failed to update project";
+    return NextResponse.json({ success: false, message: msg }, { status: 400 });
   }
 }
 
-// DELETE: Delete a project (Admin Only)
 export async function DELETE(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "projects_delete", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Valid admin credentials required." },
         { status: 401 }
@@ -249,7 +244,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       try {
         const body = await request.json();
-        id = body.id;
+        id = typeof body?.id === "string" ? body.id : null;
       } catch {
         // no body
       }
@@ -264,7 +259,6 @@ export async function DELETE(request: Request) {
 
     const projects = await readProjects();
     const filtered = projects.filter((p) => p.id !== id);
-
     if (filtered.length === projects.length) {
       return NextResponse.json(
         { success: false, message: "Project not found or already deleted." },
@@ -273,14 +267,15 @@ export async function DELETE(request: Request) {
     }
 
     await writeProjects(filtered);
+    logSecurityEvent({ event: "projects_delete", status: "success", ip, details: id });
 
     return NextResponse.json({
       success: true,
       message: "Project removed successfully",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to delete project" },
+      { success: false, message: "Failed to delete project" },
       { status: 500 }
     );
   }

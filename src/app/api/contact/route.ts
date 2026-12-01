@@ -1,48 +1,27 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
 import { sendLeadNotificationEmail } from "@/lib/email";
 import { ClientQuery } from "@/data/agencyData";
+import {
+  verifyAdminAuth,
+  getAdminEmail,
+  getClientIp,
+  checkRateLimit,
+  logSecurityEvent,
+} from "@/lib/auth";
+import {
+  contactPostSchema,
+  whatsappCtaSchema,
+  contactPatchSchema,
+  verifyBotProtection,
+  slicePaginated,
+} from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 const QUERIES_FILE = path.join(process.cwd(), "src", "data", "queries.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
-
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
-
-async function getAdminEmail(): Promise<string> {
-  let savedEmail = process.env.ADMIN_EMAIL || "lavishchouhan56@gmail.com";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.adminEmail) {
-      savedEmail = config.adminEmail;
-    }
-  } catch {
-    // fallback
-  }
-  return savedEmail;
-}
-
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
 
 async function readQueries(): Promise<ClientQuery[]> {
   try {
@@ -57,13 +36,16 @@ async function writeQueries(queries: ClientQuery[]): Promise<void> {
   await fs.writeFile(QUERIES_FILE, JSON.stringify(queries, null, 2), "utf-8");
 }
 
-// ==============================================================
-// GET: Fetch all inquiries/queries (Admin Only)
-// ==============================================================
+function stripTags(val: string): string {
+  return val.replace(/[<>]/g, "").trim();
+}
+
 export async function GET(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
+    const isAuthorized = await verifyAdminAuth(request);
     if (!isAuthorized) {
+      logSecurityEvent({ event: "queries_read", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Valid admin credentials required." },
         { status: 401 }
@@ -71,34 +53,58 @@ export async function GET(request: Request) {
     }
 
     const queries = await readQueries();
-    return NextResponse.json({ success: true, queries });
-  } catch (error) {
+    return NextResponse.json({
+      success: true,
+      queries: slicePaginated(queries, request.url, 100, 100),
+      total: queries.length,
+    });
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to load queries." },
+      { success: false, message: "Failed to load queries." },
       { status: 500 }
     );
   }
 }
 
-// ==============================================================
-// POST: Submit new inquiry (Public & CTA)
-// ==============================================================
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+
   try {
-    const body = await request.json();
-    const { name, email, phone, company, service, description, source } = body;
+    const limit = await checkRateLimit(`contact_submit:${ip}`, 10, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      logSecurityEvent({ event: "contact_submit", status: "rate_limited", ip });
+      return NextResponse.json(
+        { error: `Too many requests. Please try again in ${limit.retryAfterSeconds}s.` },
+        { status: 429 }
+      );
+    }
+
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    }
 
     // Special handler for WhatsApp CTA click tracking
-    if (source === "whatsapp_cta") {
-      const leadId = `WA-${Date.now().toString(36).toUpperCase()}`;
+    if (body.source === "whatsapp_cta") {
+      if (typeof body._hp === "string" && body._hp.trim().length > 0) {
+        return NextResponse.json({ error: "Bot submission rejected." }, { status: 400 });
+      }
+      const parsedWa = whatsappCtaSchema.safeParse(body);
+      if (!parsedWa.success) {
+        return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+      }
+      const leadId = `WA-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const newQuery: ClientQuery = {
         id: leadId,
-        name: name?.trim() || "WhatsApp Chat Visitor",
-        email: email?.trim() || "whatsapp.lead@uniquova.com",
-        phone: phone?.trim() || "Pending conversation",
-        company: company?.trim() || "Direct WhatsApp Inquirer",
-        service: service?.trim() || "WhatsApp Direct Consultation",
-        description: description?.trim() || "Client clicked 'Chat on WhatsApp' from 'Have an Idea? Let's Make It Happen' CTA banner.",
+        name: stripTags(parsedWa.data.name || "WhatsApp Chat Visitor"),
+        email: stripTags(parsedWa.data.email || "whatsapp.lead@uniquova.com"),
+        phone: stripTags(parsedWa.data.phone || "Pending conversation"),
+        company: stripTags(parsedWa.data.company || "Direct WhatsApp Inquirer"),
+        service: stripTags(parsedWa.data.service || "WhatsApp Direct Consultation"),
+        description: stripTags(
+          parsedWa.data.description ||
+            "Client clicked 'Chat on WhatsApp' from 'Have an Idea? Let's Make It Happen' CTA banner."
+        ),
         source: "whatsapp_cta",
         status: "new",
         notes: "Initiated via WhatsApp button.",
@@ -110,51 +116,32 @@ export async function POST(request: Request) {
       await writeQueries(queries);
 
       return NextResponse.json(
-        {
-          success: true,
-          leadId,
-          message: "WhatsApp inquiry registered successfully.",
-        },
+        { success: true, leadId, message: "WhatsApp inquiry registered successfully." },
         { status: 200 }
       );
     }
 
-    // Strict Server-Side Validation for contact forms
-    if (!name || typeof name !== "string" || name.trim().length < 2) {
+    const botCheck = await verifyBotProtection(body, ip);
+    if (!botCheck.ok) {
+      logSecurityEvent({ event: "contact_submit", status: "denied", ip, details: "bot_check" });
+      return NextResponse.json({ error: botCheck.error || "Verification failed." }, { status: 400 });
+    }
+
+    const parsed = contactPostSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please enter your full name." },
+        { error: parsed.error.issues[0]?.message || "Invalid inquiry data." },
         { status: 400 }
       );
     }
 
-    if (!email || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Please provide a valid business email address." },
-        { status: 400 }
-      );
-    }
-
-    if (!service || typeof service !== "string") {
-      return NextResponse.json(
-        { error: "Please select the service required." },
-        { status: 400 }
-      );
-    }
-
-    if (!description || typeof description !== "string" || description.trim().length < 10) {
-      return NextResponse.json(
-        { error: "Please describe your project requirements in at least 10 characters." },
-        { status: 400 }
-      );
-    }
-
-    const leadId = `UQ-${Date.now().toString(36).toUpperCase()}`;
-    const cleanName = name.replace(/<[^>]*>?/gm, "").trim();
-    const cleanEmail = email.trim();
-    const cleanPhone = (phone || "").replace(/<[^>]*>?/gm, "").trim();
-    const cleanCompany = (company || "Direct Client").replace(/<[^>]*>?/gm, "").trim();
-    const cleanService = service.trim();
-    const cleanDescription = description.replace(/<[^>]*>?/gm, "").trim();
+    const leadId = `UQ-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    const cleanName = stripTags(parsed.data.name);
+    const cleanEmail = parsed.data.email.trim();
+    const cleanPhone = stripTags(parsed.data.phone || "");
+    const cleanCompany = stripTags(parsed.data.company || "Direct Client");
+    const cleanService = stripTags(parsed.data.service);
+    const cleanDescription = stripTags(parsed.data.description);
 
     const newQuery: ClientQuery = {
       id: leadId,
@@ -164,33 +151,34 @@ export async function POST(request: Request) {
       company: cleanCompany,
       service: cleanService,
       description: cleanDescription,
-      source: (source as "contact_modal" | "contact_page" | "direct") || "contact_modal",
+      source: parsed.data.source,
       status: "new",
       notes: "",
       receivedAt: new Date().toISOString(),
     };
 
-    // 1. Store in persistent database
     const queries = await readQueries();
     queries.unshift(newQuery);
     await writeQueries(queries);
 
-    // 2. Dispatch email notification to administrator in background
-    getAdminEmail().then((adminEmail) => {
-      sendLeadNotificationEmail({
-        toEmail: adminEmail,
-        lead: {
-          id: leadId,
-          name: cleanName,
-          email: cleanEmail,
-          phone: cleanPhone,
-          company: cleanCompany,
-          service: cleanService,
-          description: cleanDescription,
-          source: newQuery.source,
-        },
-      }).catch((err) => console.error("Error dispatching lead notification email:", err));
-    });
+    getAdminEmail()
+      .then((adminEmail) => {
+        if (!adminEmail) return;
+        return sendLeadNotificationEmail({
+          toEmail: adminEmail,
+          lead: {
+            id: leadId,
+            name: cleanName,
+            email: cleanEmail,
+            phone: cleanPhone,
+            company: cleanCompany,
+            service: cleanService,
+            description: cleanDescription,
+            source: newQuery.source,
+          },
+        });
+      })
+      .catch(() => console.error("Error dispatching lead notification email"));
 
     return NextResponse.json(
       {
@@ -200,8 +188,8 @@ export async function POST(request: Request) {
       },
       { status: 200 }
     );
-  } catch (error) {
-    console.error("Contact API error:", error);
+  } catch {
+    console.error("Contact API error");
     return NextResponse.json(
       { error: "An unexpected error occurred while submitting. Please try again or reach out on WhatsApp." },
       { status: 500 }
@@ -209,68 +197,62 @@ export async function POST(request: Request) {
   }
 }
 
-// ==============================================================
-// PATCH: Update query status / notes (Admin Only)
-// ==============================================================
 export async function PATCH(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
+    const isAuthorized = await verifyAdminAuth(request);
     if (!isAuthorized) {
+      logSecurityEvent({ event: "queries_update", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Valid admin credentials required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const { id, status, notes } = body;
-
-    if (!id) {
+    const body = await request.json().catch(() => null);
+    const parsed = contactPatchSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Query ID is required for update." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid update payload." },
         { status: 400 }
       );
     }
 
     const queries = await readQueries();
-    const index = queries.findIndex((q) => q.id === id);
-
+    const index = queries.findIndex((q) => q.id === parsed.data.id);
     if (index === -1) {
-      return NextResponse.json(
-        { success: false, message: "Query not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Query not found." }, { status: 404 });
     }
 
-    if (status) {
-      queries[index].status = status;
+    if (parsed.data.status) {
+      queries[index].status = parsed.data.status;
     }
-    if (notes !== undefined) {
-      queries[index].notes = notes;
+    if (parsed.data.notes !== undefined) {
+      queries[index].notes = parsed.data.notes;
     }
 
     await writeQueries(queries);
+    logSecurityEvent({ event: "queries_update", status: "success", ip, details: parsed.data.id });
 
     return NextResponse.json({
       success: true,
       message: "Query updated successfully.",
       query: queries[index],
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to update query." },
+      { success: false, message: "Failed to update query." },
       { status: 500 }
     );
   }
 }
 
-// ==============================================================
-// DELETE: Delete a query (Admin Only)
-// ==============================================================
 export async function DELETE(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
+    const isAuthorized = await verifyAdminAuth(request);
     if (!isAuthorized) {
+      logSecurityEvent({ event: "queries_delete", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Valid admin credentials required." },
         { status: 401 }
@@ -279,7 +261,6 @@ export async function DELETE(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Query ID is required for deletion." },
@@ -289,24 +270,21 @@ export async function DELETE(request: Request) {
 
     const queries = await readQueries();
     const filtered = queries.filter((q) => q.id !== id);
-
     if (queries.length === filtered.length) {
-      return NextResponse.json(
-        { success: false, message: "Query not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Query not found." }, { status: 404 });
     }
 
     await writeQueries(filtered);
+    logSecurityEvent({ event: "queries_delete", status: "success", ip, details: id });
 
     return NextResponse.json({
       success: true,
       message: "Query deleted successfully.",
       deletedId: id,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to delete query." },
+      { success: false, message: "Failed to delete query." },
       { status: 500 }
     );
   }

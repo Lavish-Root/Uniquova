@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import InfiniteTunnel, {
   TunnelWorkItem,
   DEFAULT_WORK_ITEMS,
-} from "@/components/AnimationsAndMotion/ScrollReveals/tsx/InfiniteTunnel";
+} from "@/components/InfiniteTunnel";
 import initialFeaturedWork from "@/data/featuredWork.json";
 
 export default function FeaturedProjects() {

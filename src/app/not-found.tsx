@@ -1,4 +1,4 @@
-import Canyon404 from "@/src/components/CrazyComponents/tsx/404";
+import Canyon404 from "@/components/Canyon404";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

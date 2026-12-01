@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
+import { z } from "zod";
 import { FounderStory, BrandWorkItem } from "@/data/agencyData";
+import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
+import { saveBase64Image } from "@/lib/upload";
+import { safeUrlSchema, slicePaginated } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,58 +18,53 @@ const NO_CACHE_HEADERS = {
 };
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "trustedFounders.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
-async function saveBase64Image(dataUri: string, folder: string, prefix: string): Promise<string> {
-  if (!dataUri || typeof dataUri !== "string" || !dataUri.startsWith("data:image/")) {
-    return dataUri;
-  }
-  const match = dataUri.match(/^data:image\/([a-zA-Z0-9+-]+);base64,(.+)$/);
-  if (!match) return dataUri;
-  const ext = match[1] === "jpeg" ? "jpg" : match[1];
-  const filename = `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
-  const targetDir = path.join(process.cwd(), "public", "images", folder);
-  await fs.mkdir(targetDir, { recursive: true });
-  const targetPath = path.join(targetDir, filename);
-  const buffer = Buffer.from(match[2], "base64");
-  await fs.writeFile(targetPath, buffer);
-  return `/images/${folder}/${filename}`;
-}
+const metricSchema = z.object({ label: z.string().max(80), value: z.string().max(80) });
 
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
+const workItemSchema = z.object({
+  id: z.string().max(100).optional(),
+  companyName: z.string().max(120).optional(),
+  category: z.string().max(100).optional(),
+  title: z.string().max(160).optional(),
+  image: z.string().max(8_000_000).optional(),
+  caption: z.string().max(200).optional(),
+  quote: z.string().max(1000).optional(),
+  founderName: z.string().max(120).optional(),
+  founderRole: z.string().max(120).optional(),
+  metrics: z.array(metricSchema).max(10).optional(),
+  summary: z.string().max(1000).optional(),
+  projectLink: safeUrlSchema.optional(),
+});
 
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
+const founderCreateSchema = z.object({
+  companyName: z.string().trim().max(120).optional(),
+  companyCategory: z.string().trim().max(120).optional(),
+  logoType: z.enum(["megahr", "913", "ruuster", "euroteam", "needle", "outset", "custom"]).optional(),
+  customLogoUrl: z.string().max(8_000_000).optional(),
+  hideCompanyName: z.boolean().optional(),
+  quote: z.string().trim().min(1, "Founder Name and Quote are required.").max(1000),
+  founderName: z.string().trim().min(1, "Founder Name and Quote are required.").max(120),
+  founderRole: z.string().trim().max(120).optional(),
+  founderAvatar: z.string().max(8_000_000).optional(),
+  projectLink: safeUrlSchema.optional(),
+  accentColor: z.string().trim().max(30).optional(),
+  metrics: z.array(metricSchema).max(10).optional(),
+  caseStudySummary: z.string().trim().max(1000).optional(),
+  workImages: z.array(workItemSchema).max(30).optional(),
+});
+
+const founderUpdateSchema = founderCreateSchema.partial().extend({
+  id: z.string().trim().min(1, "Story ID is required for update.").max(100),
+  order: z.coerce.number().int().min(0).max(1000).optional(),
+  featured: z.boolean().optional(),
+});
 
 async function readFounders(): Promise<FounderStory[]> {
   try {
     const data = await fs.readFile(DATA_FILE, "utf-8");
     const items = JSON.parse(data);
-    if (Array.isArray(items)) {
-      return items;
-    }
-    return [];
-  } catch (err: unknown) {
-    const code = (err as NodeJS.ErrnoException)?.code;
-    if (code === "ENOENT") {
-      return [];
-    }
+    return Array.isArray(items) ? items : [];
+  } catch {
     return [];
   }
 }
@@ -85,89 +85,75 @@ function distributeWorkImages(workImages: BrandWorkItem[]) {
   };
 }
 
-// GET: Fetch all founder stories
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const items = await readFounders();
     items.sort((a, b) => (a.order || 0) - (b.order || 0));
-    return NextResponse.json({ success: true, stories: items }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to load founder stories" },
+      { success: true, stories: slicePaginated(items, request.url, 100, 100), total: items.length },
+      { headers: NO_CACHE_HEADERS }
+    );
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to load founder stories" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
 
-// POST: Add new founder story (Admin Only)
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "founders_create", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Admin access required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const {
-      companyName,
-      companyCategory,
-      logoType,
-      customLogoUrl,
-      hideCompanyName,
-      quote,
-      founderName,
-      founderRole,
-      founderAvatar,
-      projectLink,
-      accentColor,
-      metrics,
-      caseStudySummary,
-      workImages,
-    } = body;
-
-    if (!founderName || !quote) {
+    const body = await request.json().catch(() => null);
+    const parsed = founderCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Founder Name and Quote are required." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid founder story payload." },
         { status: 400 }
       );
     }
 
+    const d = parsed.data;
     const items = await readFounders();
-    const newId = `founder-${Date.now()}`;
+    const newId = `founder-${crypto.randomUUID().slice(0, 8)}`;
     const nextOrder = items.length > 0 ? Math.max(...items.map((i) => i.order || 0)) + 1 : 1;
 
-    // Process base64 images
-    const savedAvatar = founderAvatar
-      ? await saveBase64Image(founderAvatar, "trusted_founders", "avatar")
+    const savedAvatar = d.founderAvatar
+      ? await saveBase64Image(d.founderAvatar, "trusted_founders", "avatar")
       : "/images/team/team-1.jpg";
 
-    const savedCustomLogo = customLogoUrl
-      ? await saveBase64Image(customLogoUrl, "trusted_founders", "logo")
+    const savedCustomLogo = d.customLogoUrl
+      ? await saveBase64Image(d.customLogoUrl, "trusted_founders", "logo")
       : undefined;
 
     const processedWorkImages: BrandWorkItem[] = [];
-    if (Array.isArray(workImages)) {
-      for (let i = 0; i < workImages.length; i++) {
-        const w = workImages[i];
+    if (Array.isArray(d.workImages)) {
+      for (let i = 0; i < d.workImages.length; i++) {
+        const w = d.workImages[i];
         const savedImg = w.image
           ? await saveBase64Image(w.image, "trusted_founders", "deliverable")
           : "/images/portfolio/apex_ecommerce.jpg";
         processedWorkImages.push({
-          id: w.id || `work-${Date.now()}-${i}`,
-          companyName: w.companyName || companyName,
+          id: w.id || `work-${crypto.randomUUID().slice(0, 8)}-${i}`,
+          companyName: w.companyName || d.companyName || "",
           category: w.category || "Deliverable",
-          title: w.title || `${companyName} Showcase ${i + 1}`,
+          title: w.title || `${d.companyName || "Brand"} Showcase ${i + 1}`,
           image: savedImg,
           caption: w.caption || w.title || "Showcase",
-          quote: w.quote || quote,
-          founderName: w.founderName || founderName,
-          founderRole: w.founderRole || founderRole,
-          metrics: Array.isArray(w.metrics) ? w.metrics : [],
+          quote: w.quote || d.quote,
+          founderName: w.founderName || d.founderName,
+          founderRole: w.founderRole || d.founderRole || "Founder & CEO",
+          metrics: w.metrics || [],
           summary: w.summary || "",
-          projectLink: w.projectLink || projectLink || "/our-work",
+          projectLink: w.projectLink || d.projectLink || "/our-work",
         });
       }
     }
@@ -176,19 +162,19 @@ export async function POST(request: Request) {
 
     const newStory: FounderStory = {
       id: newId,
-      companyName: (companyName || "").trim(),
-      companyCategory: (companyCategory || "AI Brand Transformation").trim(),
-      logoType: logoType || "outset",
+      companyName: d.companyName || "",
+      companyCategory: d.companyCategory || "AI Brand Transformation",
+      logoType: d.logoType || "outset",
       customLogoUrl: savedCustomLogo,
-      hideCompanyName: !!hideCompanyName,
-      quote: quote.trim(),
-      founderName: founderName.trim(),
-      founderRole: (founderRole || "Founder & CEO").trim(),
+      hideCompanyName: !!d.hideCompanyName,
+      quote: d.quote,
+      founderName: d.founderName,
+      founderRole: d.founderRole || "Founder & CEO",
       founderAvatar: savedAvatar,
-      projectLink: (projectLink || "/our-work").trim(),
-      accentColor: accentColor || "#7545F5",
-      metrics: Array.isArray(metrics) ? metrics : [],
-      caseStudySummary: (caseStudySummary || "").trim(),
+      projectLink: d.projectLink?.trim() || "/our-work",
+      accentColor: d.accentColor || "#7545F5",
+      metrics: d.metrics || [],
+      caseStudySummary: d.caseStudySummary || "",
       workImages: processedWorkImages,
       col1Items: col1,
       col2Items: col2,
@@ -198,97 +184,99 @@ export async function POST(request: Request) {
 
     items.push(newStory);
     await writeFounders(items);
+    logSecurityEvent({ event: "founders_create", status: "success", ip, details: newId });
 
     return NextResponse.json({
       success: true,
       story: newStory,
       message: "Founder story created successfully.",
     });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to create founder story" },
-      { status: 500 }
-    );
+  } catch (err) {
+    const msg = err instanceof Error && err.message.includes("image") ? err.message : "Failed to create founder story";
+    return NextResponse.json({ success: false, message: msg }, { status: 400 });
   }
 }
 
-// PUT: Update an existing founder story or reorder all (Admin Only)
 export async function PUT(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "founders_update", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Admin access required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
-    // Batch reorder / batch update
-    if (body.action === "reorder" && Array.isArray(body.orders)) {
+    if (body && body.action === "reorder" && Array.isArray(body.orders)) {
+      const reorderSchema = z.array(z.object({ id: z.string().min(1), order: z.coerce.number().int() })).max(100);
+      const parsedReorder = reorderSchema.safeParse(body.orders);
+      if (!parsedReorder.success) {
+        return NextResponse.json({ success: false, message: "Invalid reorder payload." }, { status: 400 });
+      }
       const items = await readFounders();
-      for (const ord of body.orders) {
+      for (const ord of parsedReorder.data) {
         const item = items.find((i) => i.id === ord.id);
-        if (item) {
-          item.order = ord.order;
-        }
+        if (item) item.order = ord.order;
       }
       items.sort((a, b) => (a.order || 0) - (b.order || 0));
       await writeFounders(items);
+      logSecurityEvent({ event: "founders_reorder", status: "success", ip });
       return NextResponse.json({ success: true, message: "Stories reordered successfully." });
     }
 
-    const { id } = body;
-    if (!id) {
-      return NextResponse.json({ success: false, message: "Story ID is required for update." }, { status: 400 });
+    const parsed = founderUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid founder update payload." },
+        { status: 400 }
+      );
     }
 
+    const d = parsed.data;
     const items = await readFounders();
-    const index = items.findIndex((i) => i.id === id);
+    const index = items.findIndex((i) => i.id === d.id);
     if (index === -1) {
       return NextResponse.json({ success: false, message: "Founder story not found." }, { status: 404 });
     }
 
     const existing = items[index];
-
-    // Process avatar
     let savedAvatar = existing.founderAvatar;
-    if (body.founderAvatar && body.founderAvatar !== existing.founderAvatar) {
-      savedAvatar = await saveBase64Image(body.founderAvatar, "trusted_founders", "avatar");
+    if (d.founderAvatar && d.founderAvatar !== existing.founderAvatar) {
+      savedAvatar = await saveBase64Image(d.founderAvatar, "trusted_founders", "avatar");
     }
 
-    // Process custom logo
     let savedCustomLogo = existing.customLogoUrl;
-    if (body.customLogoUrl !== undefined && body.customLogoUrl !== existing.customLogoUrl) {
-      savedCustomLogo = body.customLogoUrl
-        ? await saveBase64Image(body.customLogoUrl, "trusted_founders", "logo")
+    if (d.customLogoUrl !== undefined && d.customLogoUrl !== existing.customLogoUrl) {
+      savedCustomLogo = d.customLogoUrl
+        ? await saveBase64Image(d.customLogoUrl, "trusted_founders", "logo")
         : undefined;
     }
 
-    // Process work images
     let processedWorkImages = existing.workImages;
-    if (Array.isArray(body.workImages)) {
+    if (Array.isArray(d.workImages)) {
       processedWorkImages = [];
-      for (let i = 0; i < body.workImages.length; i++) {
-        const w = body.workImages[i];
+      for (let i = 0; i < d.workImages.length; i++) {
+        const w = d.workImages[i];
         let savedImg = w.image;
-        if (w.image && w.image.startsWith("data:image/")) {
+        if (w.image && w.image.startsWith("data:")) {
           savedImg = await saveBase64Image(w.image, "trusted_founders", "deliverable");
         }
         processedWorkImages.push({
-          id: w.id || `work-${Date.now()}-${i}`,
-          companyName: w.companyName || body.companyName || existing.companyName,
+          id: w.id || `work-${crypto.randomUUID().slice(0, 8)}-${i}`,
+          companyName: w.companyName || d.companyName || existing.companyName || "",
           category: w.category || "Deliverable",
-          title: w.title || `${body.companyName || existing.companyName} Showcase ${i + 1}`,
+          title: w.title || `${d.companyName || existing.companyName} Showcase ${i + 1}`,
           image: savedImg || "/images/portfolio/apex_ecommerce.jpg",
           caption: w.caption || w.title || "Showcase",
-          quote: w.quote || body.quote || existing.quote,
-          founderName: w.founderName || body.founderName || existing.founderName,
-          founderRole: w.founderRole || body.founderRole || existing.founderRole,
-          metrics: Array.isArray(w.metrics) ? w.metrics : [],
+          quote: w.quote || d.quote || existing.quote,
+          founderName: w.founderName || d.founderName || existing.founderName,
+          founderRole: w.founderRole || d.founderRole || existing.founderRole,
+          metrics: w.metrics || [],
           summary: w.summary || "",
-          projectLink: w.projectLink || body.projectLink || existing.projectLink || "/our-work",
+          projectLink: w.projectLink || d.projectLink || existing.projectLink || "/our-work",
         });
       }
     }
@@ -297,47 +285,45 @@ export async function PUT(request: Request) {
 
     items[index] = {
       ...existing,
-      companyName: body.companyName !== undefined ? body.companyName.trim() : existing.companyName,
-      companyCategory: body.companyCategory !== undefined ? body.companyCategory.trim() : existing.companyCategory,
-      logoType: body.logoType !== undefined ? body.logoType : existing.logoType,
+      companyName: d.companyName ?? existing.companyName,
+      companyCategory: d.companyCategory ?? existing.companyCategory,
+      logoType: d.logoType ?? existing.logoType,
       customLogoUrl: savedCustomLogo,
-      hideCompanyName: body.hideCompanyName !== undefined ? !!body.hideCompanyName : existing.hideCompanyName,
-      quote: body.quote !== undefined ? body.quote.trim() : existing.quote,
-      founderName: body.founderName !== undefined ? body.founderName.trim() : existing.founderName,
-      founderRole: body.founderRole !== undefined ? body.founderRole.trim() : existing.founderRole,
+      hideCompanyName: d.hideCompanyName !== undefined ? !!d.hideCompanyName : existing.hideCompanyName,
+      quote: d.quote ?? existing.quote,
+      founderName: d.founderName ?? existing.founderName,
+      founderRole: d.founderRole ?? existing.founderRole,
       founderAvatar: savedAvatar,
-      projectLink: body.projectLink !== undefined ? body.projectLink.trim() : existing.projectLink,
-      accentColor: body.accentColor !== undefined ? body.accentColor : existing.accentColor,
-      metrics: Array.isArray(body.metrics) ? body.metrics : existing.metrics,
-      caseStudySummary:
-        body.caseStudySummary !== undefined ? body.caseStudySummary.trim() : existing.caseStudySummary,
+      projectLink: d.projectLink !== undefined ? d.projectLink.trim() : existing.projectLink,
+      accentColor: d.accentColor ?? existing.accentColor,
+      metrics: d.metrics ?? existing.metrics,
+      caseStudySummary: d.caseStudySummary ?? existing.caseStudySummary,
       workImages: processedWorkImages,
       col1Items: col1,
       col2Items: col2,
-      order: body.order !== undefined ? body.order : existing.order,
-      featured: body.featured !== undefined ? body.featured : existing.featured,
+      order: d.order !== undefined ? d.order : existing.order,
+      featured: d.featured !== undefined ? d.featured : existing.featured,
     };
 
     await writeFounders(items);
+    logSecurityEvent({ event: "founders_update", status: "success", ip, details: d.id });
 
     return NextResponse.json({
       success: true,
       story: items[index],
       message: "Founder story updated successfully.",
     });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to update founder story" },
-      { status: 500 }
-    );
+  } catch (err) {
+    const msg = err instanceof Error && err.message.includes("image") ? err.message : "Failed to update founder story";
+    return NextResponse.json({ success: false, message: msg }, { status: 400 });
   }
 }
 
-// DELETE: Delete a founder story (Admin Only)
 export async function DELETE(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "founders_delete", status: "denied", ip });
       return NextResponse.json(
         { success: false, message: "Unauthorized. Admin access required." },
         { status: 401 }
@@ -351,7 +337,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       try {
         const body = await request.json();
-        id = body.id;
+        id = typeof body?.id === "string" ? body.id : null;
       } catch {
         // no json body
       }
@@ -363,20 +349,20 @@ export async function DELETE(request: Request) {
 
     const items = await readFounders();
     const filtered = items.filter((i) => i.id !== id);
-
     if (filtered.length === items.length) {
       return NextResponse.json({ success: false, message: "Founder story not found." }, { status: 404 });
     }
 
     await writeFounders(filtered);
+    logSecurityEvent({ event: "founders_delete", status: "success", ip, details: id });
 
     return NextResponse.json({
       success: true,
       message: "Founder story deleted successfully.",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to delete founder story" },
+      { success: false, message: "Failed to delete founder story" },
       { status: 500 }
     );
   }

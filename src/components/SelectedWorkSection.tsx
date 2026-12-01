@@ -9,11 +9,11 @@ import {
   useSpring,
 } from "framer-motion";
 import ScrollHeading from "@/components/ScrollHeading";
-import type { SlideItem } from "@/src/components/CrazyComponents/tsx/ImageSlider";
+import type { SlideItem } from "@/components/ImageSlider";
 import { SelectedWorkItem, DEFAULT_SELECTED_WORK } from "@/data/agencyData";
 
 const ImageSlider = dynamic(
-  () => import("@/src/components/CrazyComponents/tsx/ImageSlider"),
+  () => import("@/components/ImageSlider"),
   {
     ssr: false,
     loading: () => (

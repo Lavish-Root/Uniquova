@@ -14,6 +14,7 @@ import {
   Building2,
 } from "lucide-react";
 import ServiceSelect, { type ServiceSelectOption } from "@/components/ui/service-select";
+import FormSecurity from "@/components/FormSecurity";
 
 const MODAL_SERVICE_OPTIONS: ServiceSelectOption[] = [
   {
@@ -72,6 +73,8 @@ export default function ContactModal({
   const [company, setCompany] = useState("");
   const [service, setService] = useState(defaultService);
   const [description, setDescription] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -116,6 +119,8 @@ export default function ContactModal({
           company,
           service,
           description,
+          _hp: honeypot,
+          cfTurnstileToken: turnstileToken,
         }),
       });
 
@@ -340,6 +345,13 @@ export default function ContactModal({
                   />
                 </div>
               </div>
+
+              <FormSecurity
+                honeypotValue={honeypot}
+                onHoneypotChange={setHoneypot}
+                onTurnstileToken={setTurnstileToken}
+                compact
+              />
 
               {/* Submit Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">

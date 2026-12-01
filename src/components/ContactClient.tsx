@@ -23,6 +23,7 @@ import {
 import FeedbackModal from "@/components/FeedbackModal";
 import ServiceSelect, { type ServiceSelectOption } from "@/components/ui/service-select";
 import { trackEvent } from "@/components/Analytics";
+import FormSecurity from "@/components/FormSecurity";
 import { CompanyInfo, DEFAULT_COMPANY_INFO, formatWhatsAppUrl } from "@/data/agencyData";
 
 const CORE_SERVICE_OPTIONS: ServiceSelectOption[] = [
@@ -96,6 +97,8 @@ export default function ContactClient() {
   const [company, setCompany] = useState("");
   const [service, setService] = useState("Amazon Account Management");
   const [description, setDescription] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -145,6 +148,9 @@ export default function ContactClient() {
           company,
           service,
           description,
+          source: "contact_page",
+          _hp: honeypot,
+          cfTurnstileToken: turnstileToken,
         }),
       });
 
@@ -543,6 +549,12 @@ export default function ContactClient() {
                         />
                       </div>
                     </div>
+
+                    <FormSecurity
+                      honeypotValue={honeypot}
+                      onHoneypotChange={setHoneypot}
+                      onTurnstileToken={setTurnstileToken}
+                    />
 
                     {/* Buttons in Brave-Moose Uiverse Style with Brand Theme */}
                     <div className="flex flex-col sm:flex-row items-center gap-3 pt-3">

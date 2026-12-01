@@ -5,7 +5,7 @@ interface JsonLdProps {
 }
 
 export default function JsonLd({ data }: JsonLdProps) {
-  const jsonString = JSON.stringify(data);
+  const jsonString = JSON.stringify(data).replace(/</g, "\\u003c");
 
   return (
     <script

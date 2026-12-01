@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Star, CheckCircle2, Sparkles, Building, Briefcase, User, Upload } from "lucide-react";
+import FormSecurity from "@/components/FormSecurity";
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -33,6 +34,8 @@ export default function FeedbackModal({ isOpen, onClose, initialService }: Feedb
   });
 
   const [hoverRating, setHoverRating] = useState(0);
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -139,7 +142,11 @@ export default function FeedbackModal({ isOpen, onClose, initialService }: Feedb
       const response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          _hp: honeypot,
+          cfTurnstileToken: turnstileToken,
+        }),
       });
 
       const result = await response.json();
@@ -374,11 +381,10 @@ export default function FeedbackModal({ isOpen, onClose, initialService }: Feedb
                           className="p-0.5 transition-transform hover:scale-120 focus:outline-hidden"
                         >
                           <Star
-                            className={`w-5 h-5 ${
-                              (hoverRating || formData.rating) >= star
+                            className={`w-5 h-5 ${(hoverRating || formData.rating) >= star
                                 ? "fill-amber-400 text-amber-400"
                                 : "text-gray-300"
-                            } transition-colors`}
+                              } transition-colors`}
                           />
                         </button>
                       ))}
@@ -404,6 +410,13 @@ export default function FeedbackModal({ isOpen, onClose, initialService }: Feedb
                   className="w-full p-3 rounded-xl border border-border text-sm text-dark placeholder:text-dark-muted/60 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
                 />
               </div>
+
+              <FormSecurity
+                honeypotValue={honeypot}
+                onHoneypotChange={setHoneypot}
+                onTurnstileToken={setTurnstileToken}
+                compact
+              />
 
               {/* Submit CTA */}
               <div className="pt-1">

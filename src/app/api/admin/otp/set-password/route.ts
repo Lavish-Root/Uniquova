@@ -1,36 +1,61 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import {
+  sha256,
+  timingSafeCompare,
+  hashPassword,
+  readAdminConfig,
+  writeAdminConfig,
+  createSessionToken,
+  setSessionCookie,
+  getClientIp,
+  checkRateLimit,
+  logSecurityEvent,
+  verifyOrigin,
+} from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 const OTP_CACHE_FILE = path.join(process.cwd(), "src", "data", ".otp_cache.json");
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { resetToken, newPassword } = body;
+  const ip = getClientIp(request);
 
-    if (!resetToken || typeof resetToken !== "string") {
+  try {
+    if (!verifyOrigin(request)) {
+      return NextResponse.json({ success: false, message: "Forbidden origin." }, { status: 403 });
+    }
+
+    const limit = await checkRateLimit(`otp_set_pw:${ip}`, 5, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      logSecurityEvent({ event: "password_reset", status: "rate_limited", ip });
+      return NextResponse.json(
+        { success: false, message: "Too many attempts. Please try again later." },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    const resetToken = body?.resetToken;
+    const newPassword = body?.newPassword;
+
+    if (!resetToken || typeof resetToken !== "string" || resetToken.length > 256) {
       return NextResponse.json(
         { success: false, message: "Valid reset authorization token is required." },
         { status: 400 }
       );
     }
 
-    if (!newPassword || typeof newPassword !== "string" || newPassword.trim().length < 6) {
+    if (!newPassword || typeof newPassword !== "string" || newPassword.trim().length < 8 || newPassword.trim().length > 128) {
       return NextResponse.json(
-        { success: false, message: "New password must be at least 6 characters long." },
+        { success: false, message: "New password must be between 8 and 128 characters long." },
         { status: 400 }
       );
     }
 
-    // Read cached token
     let otpData: {
-      otp: string;
-      email: string;
-      resetToken?: string;
+      resetTokenHash?: string;
       resetExpiresAt?: number;
     } | null = null;
 
@@ -47,65 +72,49 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!otpData || !otpData.resetToken || otpData.resetToken !== resetToken) {
+    if (!otpData || !otpData.resetTokenHash || !timingSafeCompare(sha256(resetToken), otpData.resetTokenHash)) {
+      logSecurityEvent({ event: "password_reset", status: "denied", ip, details: "invalid_token" });
       return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid or unauthorized reset token.",
-        },
+        { success: false, message: "Invalid or unauthorized reset token." },
         { status: 401 }
       );
     }
 
     if (!otpData.resetExpiresAt || Date.now() > otpData.resetExpiresAt) {
-      await fs.unlink(OTP_CACHE_FILE).catch(() => {});
+      await fs.unlink(OTP_CACHE_FILE).catch(() => { });
+      logSecurityEvent({ event: "password_reset", status: "denied", ip, details: "expired_token" });
       return NextResponse.json(
-        {
-          success: false,
-          message: "Reset token has expired. Please verify OTP again.",
-        },
+        { success: false, message: "Reset token has expired. Please verify OTP again." },
         { status: 401 }
       );
     }
 
-    // Read current admin config
-    let currentConfig: { password?: string; adminEmail?: string; lastUpdated?: string } = {
-      adminEmail: "lavishchouhan56@gmail.com",
+    const currentConfig = await readAdminConfig();
+    const updatedConfig = {
+      adminEmail: currentConfig.adminEmail || process.env.ADMIN_EMAIL || "",
+      passwordHash: hashPassword(newPassword.trim()),
+      sessionInvalidBefore: Date.now(),
+      lastUpdated: new Date().toISOString(),
     };
 
-    try {
-      const rawConfig = await fs.readFile(CONFIG_FILE, "utf-8");
-      currentConfig = JSON.parse(rawConfig);
-    } catch {
-      // fallback
-    }
+    await writeAdminConfig(updatedConfig);
+    await fs.unlink(OTP_CACHE_FILE).catch(() => { });
 
-    currentConfig.password = newPassword.trim();
-    if (!currentConfig.adminEmail) {
-      currentConfig.adminEmail = "lavishchouhan56@gmail.com";
-    }
-    currentConfig.lastUpdated = new Date().toISOString();
+    logSecurityEvent({ event: "password_reset", status: "success", ip });
 
-    await fs.writeFile(CONFIG_FILE, JSON.stringify(currentConfig, null, 2), "utf-8");
-
-    // Clear OTP cache
-    await fs.unlink(OTP_CACHE_FILE).catch(() => {});
-
-    // Session token
-    const token = Buffer.from(`uniq_session_${Date.now()}_${Math.random()}`).toString("base64");
-
-    return NextResponse.json({
+    const sessionToken = createSessionToken();
+    const response = NextResponse.json({
       success: true,
       message: "Admin password updated successfully!",
-      token,
-      newPassword: newPassword.trim(),
     });
-  } catch (error) {
+    if (sessionToken) {
+      setSessionCookie(response, sessionToken);
+    }
+    return response;
+  } catch {
+    logSecurityEvent({ event: "password_reset", status: "error", ip });
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Internal server error updating password",
-      },
+      { success: false, message: "Internal server error updating password." },
       { status: 500 }
     );
   }

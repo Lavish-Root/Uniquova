@@ -243,10 +243,7 @@ export default function Canyon404({
                 </svg>
             </div>
 
-            {/* Global Fonts Import (Pridi and Montserrat) */}
-            <style dangerouslySetInnerHTML={{ __html: `
-                @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Pridi:wght@600&display=swap');
-            `}} />
+            {/* Global Fonts handled by Next.js localFont in layout.tsx */}
         </div>
     );
 }

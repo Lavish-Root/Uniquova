@@ -7,9 +7,9 @@ import { SERVICES_DATA, SERVICE_BG_IMAGES } from "@/data/agencyData";
 import { getServiceSchema, getBreadcrumbSchema, getFaqSchema } from "@/lib/schema";
 
 interface ServicePageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 // Generate static routes for all services at build time
@@ -32,7 +32,8 @@ function findServiceBySlug(rawSlug: string) {
 
 // Dynamic SEO Metadata for every individual service page
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
-  const service = findServiceBySlug(params?.slug);
+  const { slug } = await params;
+  const service = findServiceBySlug(slug);
 
   if (!service) {
     return {
@@ -74,8 +75,9 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   };
 }
 
-export default function IndividualServicePage({ params }: ServicePageProps) {
-  const service = findServiceBySlug(params?.slug);
+export default async function IndividualServicePage({ params }: ServicePageProps) {
+  const { slug } = await params;
+  const service = findServiceBySlug(slug);
 
   if (!service) {
     notFound();

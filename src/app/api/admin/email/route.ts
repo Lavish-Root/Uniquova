@@ -1,97 +1,96 @@
 import { NextResponse } from "next/server";
-import fs from "fs/promises";
-import path from "path";
+import { z } from "zod";
 import { maskEmail } from "@/lib/email";
+import {
+  getAdminEmail,
+  verifyAdminAuth,
+  verifyAdminPassword,
+  readAdminConfig,
+  writeAdminConfig,
+  getClientIp,
+  checkRateLimit,
+  logSecurityEvent,
+} from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
+const emailUpdateSchema = z.object({
+  password: z.string().min(1).max(256),
+  newEmail: z.string().trim().email("Please provide a valid email address.").max(160),
+});
 
 export async function GET(request: Request) {
   try {
-    let email = process.env.ADMIN_EMAIL || "lavishchouhan56@gmail.com";
-    let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-
-    try {
-      const data = await fs.readFile(CONFIG_FILE, "utf-8");
-      const config = JSON.parse(data);
-      if (config.adminEmail) email = config.adminEmail;
-      if (config.password) savedPassword = config.password;
-    } catch {
-      // fallback
-    }
-
-    const authHeader = request.headers.get("x-admin-password");
-    const isAuthed = authHeader === savedPassword;
+    const email = await getAdminEmail();
+    const isAuthed = await verifyAdminAuth(request);
 
     return NextResponse.json({
       success: true,
       maskedEmail: maskEmail(email),
       email: isAuthed ? email : undefined,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to load admin email",
-      },
+      { success: false, message: "Failed to load admin email" },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const body = await request.json();
-    const { password, newEmail } = body;
-
-    if (!password || !newEmail) {
+    const isAuthed = await verifyAdminAuth(request);
+    if (!isAuthed) {
+      logSecurityEvent({ event: "admin_email_update", status: "denied", ip, details: "no_session" });
       return NextResponse.json(
-        { success: false, message: "Both admin password and new email are required." },
+        { success: false, message: "Unauthorized. Active admin session required." },
+        { status: 401 }
+      );
+    }
+
+    const limit = await checkRateLimit(`admin_email:${ip}`, 5, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      logSecurityEvent({ event: "admin_email_update", status: "rate_limited", ip });
+      return NextResponse.json(
+        { success: false, message: "Too many attempts. Please try again later." },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    const parsed = emailUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid request payload." },
         { status: 400 }
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
-      return NextResponse.json(
-        { success: false, message: "Please provide a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    let currentConfig: { password?: string; adminEmail?: string; lastUpdated?: string } = {};
-    try {
-      const data = await fs.readFile(CONFIG_FILE, "utf-8");
-      currentConfig = JSON.parse(data);
-    } catch {
-      // fallback
-    }
-
-    const savedPassword = currentConfig.password || process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-
-    if (password !== savedPassword) {
+    const passwordValid = await verifyAdminPassword(parsed.data.password);
+    if (!passwordValid) {
+      logSecurityEvent({ event: "admin_email_update", status: "denied", ip, details: "bad_password" });
       return NextResponse.json(
         { success: false, message: "Incorrect password. Authorization failed." },
         { status: 401 }
       );
     }
 
-    currentConfig.adminEmail = newEmail.trim();
+    const currentConfig = await readAdminConfig();
+    currentConfig.adminEmail = parsed.data.newEmail;
     currentConfig.lastUpdated = new Date().toISOString();
+    await writeAdminConfig(currentConfig);
 
-    await fs.writeFile(CONFIG_FILE, JSON.stringify(currentConfig, null, 2), "utf-8");
-
+    logSecurityEvent({ event: "admin_email_update", status: "success", ip });
     return NextResponse.json({
       success: true,
-      message: `Admin recovery email updated to ${newEmail.trim()}.`,
-      maskedEmail: maskEmail(newEmail.trim()),
+      message: `Admin recovery email updated to ${maskEmail(parsed.data.newEmail)}.`,
+      maskedEmail: maskEmail(parsed.data.newEmail),
     });
-  } catch (error) {
+  } catch {
+    logSecurityEvent({ event: "admin_email_update", status: "error", ip });
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to update email",
-      },
+      { success: false, message: "Failed to update email" },
       { status: 500 }
     );
   }

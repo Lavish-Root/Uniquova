@@ -206,17 +206,16 @@ const BRAND_LOGO_PRESETS = [
   { label: "Meesho", url: "/images/clients/meesho.png" },
 ];
 
-export default function AdminClient() {
-  // Authentication State
-  const [adminPassword, setAdminPassword] = useState("");
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+export default function AdminClient({ initialAuthenticated = false }: { initialAuthenticated?: boolean }) {
+  // Authentication State (backed by server HttpOnly session cookie)
+  const [isAuthenticated, setIsAuthenticated] = useState(initialAuthenticated);
   const [loginInput, setLoginInput] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  // Registered Admin Email
-  const [adminEmail, setAdminEmail] = useState("lavishchouhan56@gmail.com");
+  // Registered Admin Email (masked until authenticated)
+  const [adminEmail, setAdminEmail] = useState("la*****@gmail.com");
 
   // Navigation tab: "projects" | "reviews" | "queries" | "brands" | "capabilities" | "company" | "selected-work"
   const [currentTab, setCurrentTab] = useState<"projects" | "reviews" | "queries" | "brands" | "capabilities" | "company" | "selected-work" | "trusted-founders" | "core-services" | "featured-work" | "industries">("projects");
@@ -510,17 +509,49 @@ export default function AdminClient() {
     return () => clearInterval(interval);
   }, [otpCountdown]);
 
-  // Strictly enforce password requirement on every visit to /uniq_up
+  const loadAllCmsData = () => {
+    fetchProjects();
+    fetchReviews();
+    fetchQueries();
+    fetchBrands();
+    fetchCapabilities();
+    fetchSelectedWorks();
+    fetchFounders();
+    fetchCoreServices();
+    fetchFeaturedWorks();
+    fetchIndustries();
+    fetchCompanyInfo();
+    fetchAdminEmail();
+  };
+
+  // Verify server HttpOnly session cookie on mount and clean up legacy storage keys
   useEffect(() => {
-    // Clear any residual session tokens on mount so the password gate is always enforced
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("uniq_admin_key");
       localStorage.removeItem("uniq_admin_key");
     }
-    setIsAuthenticated(false);
-    setAdminPassword("");
     setLoginInput("");
-    fetchAdminEmail();
+    if (initialAuthenticated) {
+      setIsAuthenticated(true);
+      loadAllCmsData();
+      return;
+    }
+    fetch("/api/admin/auth", { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated) {
+          setIsAuthenticated(true);
+          loadAllCmsData();
+        } else {
+          setIsAuthenticated(false);
+          fetchAdminEmail();
+        }
+      })
+      .catch(() => {
+        setIsAuthenticated(false);
+        fetchAdminEmail();
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-lock CMS session after 20 minutes of inactivity for security
@@ -531,8 +562,8 @@ export default function AdminClient() {
     const resetTimer = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
+        fetch("/api/admin/auth", { method: "DELETE", credentials: "include" }).catch(() => {});
         setIsAuthenticated(false);
-        setAdminPassword("");
         setLoginInput("");
         showToast("error", "CMS locked due to inactivity. Enter password to continue.");
       }, 20 * 60 * 1000);
@@ -548,14 +579,12 @@ export default function AdminClient() {
     };
   }, [isAuthenticated]);
 
-  const fetchAdminEmail = async (authKey?: string) => {
+  const fetchAdminEmail = async () => {
     try {
-      const headers: Record<string, string> = {};
-      if (authKey) headers["x-admin-password"] = authKey;
-      const res = await fetch("/api/admin/email", { headers });
+      const res = await fetch("/api/admin/email", { credentials: "include" });
       const data = await res.json();
-      if (data.success && data.email) {
-        setAdminEmail(data.email);
+      if (data.success && (data.email || data.maskedEmail)) {
+        setAdminEmail(data.email || data.maskedEmail);
       }
     } catch {
       // ignore
@@ -571,29 +600,20 @@ export default function AdminClient() {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ password: loginInput }),
       });
 
       const data = await res.json();
 
       if (res.ok && data.success) {
-        setAdminPassword(loginInput);
         if (typeof window !== "undefined") {
           sessionStorage.removeItem("uniq_admin_key");
+          localStorage.removeItem("uniq_admin_key");
         }
+        setLoginInput("");
         setIsAuthenticated(true);
-        fetchProjects();
-        fetchReviews();
-        fetchQueries(loginInput);
-        fetchBrands();
-        fetchCapabilities();
-        fetchSelectedWorks();
-        fetchFounders();
-        fetchCoreServices();
-        fetchFeaturedWorks();
-        fetchIndustries();
-        fetchCompanyInfo();
-        fetchAdminEmail(loginInput);
+        loadAllCmsData();
         showToast("success", "Welcome to UNIQUOVA Operations Gateway");
       } else {
         setLoginError(data.message || "Invalid password. Access denied.");
@@ -605,13 +625,13 @@ export default function AdminClient() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("uniq_admin_key");
       localStorage.removeItem("uniq_admin_key");
     }
+    await fetch("/api/admin/auth", { method: "DELETE", credentials: "include" }).catch(() => {});
     setIsAuthenticated(false);
-    setAdminPassword("");
     setLoginInput("");
     showToast("success", "CMS Gateway locked. Master password required to re-enter.");
   };
@@ -741,7 +761,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body,
       });
@@ -764,9 +783,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/projects?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -987,7 +1004,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body,
       });
@@ -1019,9 +1035,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/feedback?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -1034,10 +1048,10 @@ export default function AdminClient() {
         window.dispatchEvent(new CustomEvent("testimonialDeleted", { detail: { id } }));
         // Clean up local storage
         try {
-          const local = JSON.parse(localStorage.getItem("uniquova_user_testimonials") || "[]");
+          const local = JSON.parse(localStorage.getItem("uniqova_user_testimonials") || "[]");
           if (Array.isArray(local)) {
             const updated = local.filter((t: TestimonialItem) => t.id !== id);
-            localStorage.setItem("uniquova_user_testimonials", JSON.stringify(updated));
+            localStorage.setItem("uniqova_user_testimonials", JSON.stringify(updated));
           }
         } catch {
           // ignore
@@ -1168,7 +1182,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(payload),
       });
@@ -1201,7 +1214,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({
           id: brand.id,
@@ -1232,9 +1244,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/brands?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -1349,7 +1359,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(payload),
       });
@@ -1382,7 +1391,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({
           id: item.id,
@@ -1413,9 +1421,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/capabilities?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -1552,7 +1558,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(payload),
       });
@@ -1580,9 +1585,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/selected-work?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -1617,7 +1620,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({ items: updated }),
       });
@@ -1990,7 +1992,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(payload),
       });
@@ -2025,9 +2026,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/trusted-founders?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -2066,7 +2065,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({
           action: "reorder",
@@ -2258,7 +2256,6 @@ export default function AdminClient() {
         method,
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(serviceFormData),
       });
@@ -2285,7 +2282,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/core-services?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: { "x-admin-password": adminPassword },
+        credentials: "include",
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -2318,7 +2315,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({ services: reordered }),
       });
@@ -2439,7 +2435,6 @@ export default function AdminClient() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(featuredFormData),
       });
@@ -2465,7 +2460,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/featured-work?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: { "x-admin-password": adminPassword },
+        credentials: "include",
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -2498,7 +2493,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({ items: reordered }),
       });
@@ -2688,7 +2682,6 @@ export default function AdminClient() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(industryFormData),
       });
@@ -2714,7 +2707,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/industries?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: { "x-admin-password": adminPassword },
+        credentials: "include",
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -2747,7 +2740,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({ industries: reordered }),
       });
@@ -2768,14 +2760,11 @@ export default function AdminClient() {
   // -------------------------------------------------------------
   // CLIENT QUERIES & LEADS API METHODS
   // -------------------------------------------------------------
-  const fetchQueries = async (overrideKey?: string) => {
+  const fetchQueries = async () => {
     setIsLoadingQueries(true);
     try {
-      const key = overrideKey || adminPassword || "";
-      const headers: Record<string, string> = {};
-      if (key) headers["x-admin-password"] = key;
       const res = await fetch(`/api/contact?t=${Date.now()}`, {
-        headers,
+        credentials: "include",
         cache: "no-store",
       });
       const data = await res.json();
@@ -2799,7 +2788,6 @@ export default function AdminClient() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({ id, status: newStatus }),
       });
@@ -2825,7 +2813,6 @@ export default function AdminClient() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify({ id, notes }),
       });
@@ -2848,9 +2835,7 @@ export default function AdminClient() {
     try {
       const res = await fetch(`/api/contact?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: {
-          "x-admin-password": adminPassword,
-        },
+        credentials: "include",
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -2962,7 +2947,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(updatedCompanyInfo),
       });
@@ -2997,7 +2981,6 @@ export default function AdminClient() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
         body: JSON.stringify(companyInfo),
       });
@@ -3050,10 +3033,10 @@ export default function AdminClient() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        if (data.email) setAdminEmail(data.email);
+        if (data.maskedEmail) setAdminEmail(data.maskedEmail);
         setPwStep("verify");
         setOtpCountdown(300); // 5 minutes
-        showToast("success", `Verification code sent to ${data.email || adminEmail}!`);
+        showToast("success", `Verification code sent to ${data.maskedEmail || adminEmail}!`);
       } else {
         setPwError(data.message || "Failed to generate OTP code.");
       }
@@ -3080,7 +3063,7 @@ export default function AdminClient() {
       const res = await fetch("/api/admin/otp/verify-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: otpCode.trim() }),
+        body: JSON.stringify({ otp: otpCode.trim() }),
       });
       const data = await res.json();
 
@@ -3104,8 +3087,8 @@ export default function AdminClient() {
     e.preventDefault();
     setPwError("");
 
-    if (!newPassword || newPassword.length < 6) {
-      setPwError("New password must be at least 6 characters long.");
+    if (!newPassword || newPassword.length < 8) {
+      setPwError("New password must be at least 8 characters long.");
       return;
     }
 
@@ -3137,12 +3120,12 @@ export default function AdminClient() {
       if (res.ok && data.success) {
         showToast("success", "Admin password successfully updated!");
         setIsPasswordModalOpen(false);
-        setAdminPassword(newPassword);
         if (typeof window !== "undefined") {
           sessionStorage.removeItem("uniq_admin_key");
           localStorage.removeItem("uniq_admin_key");
         }
         setIsAuthenticated(true);
+        loadAllCmsData();
       } else {
         setPwError(data.message || "Failed to update password.");
       }

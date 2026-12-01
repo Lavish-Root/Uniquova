@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
+import { z } from "zod";
 import { FeaturedWorkItem } from "@/data/agencyData";
+import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
+import { saveBase64Image } from "@/lib/upload";
+import { safeUrlSchema, slicePaginated } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,58 +18,23 @@ const NO_CACHE_HEADERS = {
 };
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "featuredWork.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
-async function saveBase64Image(dataUri: string, folder: string, prefix: string): Promise<string> {
-  if (!dataUri || typeof dataUri !== "string" || !dataUri.startsWith("data:image/")) {
-    return dataUri;
-  }
-  const match = dataUri.match(/^data:image\/([a-zA-Z0-9+-]+);base64,(.+)$/);
-  if (!match) return dataUri;
-  const ext = match[1] === "jpeg" ? "jpg" : match[1];
-  const filename = `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
-  const targetDir = path.join(process.cwd(), "public", "images", folder);
-  await fs.mkdir(targetDir, { recursive: true });
-  const targetPath = path.join(targetDir, filename);
-  const buffer = Buffer.from(match[2], "base64");
-  await fs.writeFile(targetPath, buffer);
-  return `/images/${folder}/${filename}`;
-}
-
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
-
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
+const featuredWorkSchema = z.object({
+  id: z.string().trim().max(100).optional(),
+  title: z.string().trim().min(1, "Title and Domain are required").max(160),
+  domain: z.string().trim().min(1, "Title and Domain are required").max(100),
+  tagline: z.string().trim().max(200).optional(),
+  image: z.string().max(8_000_000).optional(),
+  domainLink: safeUrlSchema.optional(),
+  order: z.coerce.number().int().min(0).max(1000).optional(),
+});
 
 async function readFeaturedWorks(): Promise<FeaturedWorkItem[]> {
   try {
     const data = await fs.readFile(DATA_FILE, "utf-8");
     const items = JSON.parse(data);
-    if (Array.isArray(items)) {
-      return items;
-    }
-    return [];
-  } catch (err: unknown) {
-    const code = (err as NodeJS.ErrnoException)?.code;
-    if (code === "ENOENT") {
-      return [];
-    }
+    return Array.isArray(items) ? items : [];
+  } catch {
     return [];
   }
 }
@@ -73,27 +43,31 @@ async function writeFeaturedWorks(items: FeaturedWorkItem[]): Promise<void> {
   await fs.writeFile(DATA_FILE, JSON.stringify(items, null, 2), "utf-8");
 }
 
-async function upsertFeaturedWork(body: Partial<FeaturedWorkItem>) {
-  if (!body || !body.title || !body.domain) {
-    return NextResponse.json({ success: false, message: "Title and Domain are required" }, { status: 400 });
+async function upsertFeaturedWork(rawBody: unknown) {
+  const parsed = featuredWorkSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { success: false, message: parsed.error.issues[0]?.message || "Title and Domain are required" },
+      { status: 400 }
+    );
   }
 
+  const body = parsed.data;
   const works = await readFeaturedWorks();
 
-  // Process image if base64
   let image = body.image || "/images/selected_work/QAxA8GI2uEu8q2zketxqbeX0Rg_480.webp";
-  if (image.startsWith("data:image/")) {
+  if (image.startsWith("data:")) {
     image = await saveBase64Image(image, "portfolio", "featured_work");
   }
 
-  const featuredId = body.id || `featured-${Date.now()}`;
+  const featuredId = body.id || `featured-${crypto.randomUUID().slice(0, 8)}`;
   const existingIndex = works.findIndex((w) => w.id === featuredId);
 
   const featuredItem: FeaturedWorkItem = {
     id: featuredId,
-    title: body.title.trim(),
-    domain: body.domain.trim(),
-    tagline: body.tagline ? body.tagline.trim() : undefined,
+    title: body.title,
+    domain: body.domain,
+    tagline: body.tagline,
     image,
     domainLink: body.domainLink || "/our-work",
     order: typeof body.order === "number" ? body.order : works.length + 1,
@@ -109,69 +83,82 @@ async function upsertFeaturedWork(body: Partial<FeaturedWorkItem>) {
   return NextResponse.json({ success: true, item: featuredItem }, { headers: NO_CACHE_HEADERS });
 }
 
-// GET: Fetch all featured work items
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const items = await readFeaturedWorks();
     items.sort((a, b) => (a.order || 0) - (b.order || 0));
-    return NextResponse.json({ success: true, items }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to load featured work" },
+      { success: true, items: slicePaginated(items, request.url, 100, 100), total: items.length },
+      { headers: NO_CACHE_HEADERS }
+    );
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to load featured work" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
 
-// POST: Add or update a featured work card
 export async function POST(request: Request) {
-  if (!(await verifyAuth(request))) {
+  const ip = getClientIp(request);
+  if (!(await verifyAdminAuth(request))) {
+    logSecurityEvent({ event: "featured_work_create", status: "denied", ip });
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const body = await request.json();
-    return await upsertFeaturedWork(body);
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to save featured work" },
-      { status: 500, headers: NO_CACHE_HEADERS }
-    );
+    const body = await request.json().catch(() => null);
+    const res = await upsertFeaturedWork(body);
+    if (res.ok) logSecurityEvent({ event: "featured_work_create", status: "success", ip });
+    return res;
+  } catch (err) {
+    const msg = err instanceof Error && err.message.includes("image") ? err.message : "Failed to save featured work";
+    return NextResponse.json({ success: false, message: msg }, { status: 400, headers: NO_CACHE_HEADERS });
   }
 }
 
-// PUT: Update order or single item
 export async function PUT(request: Request) {
-  if (!(await verifyAuth(request))) {
+  const ip = getClientIp(request);
+  if (!(await verifyAdminAuth(request))) {
+    logSecurityEvent({ event: "featured_work_update", status: "denied", ip });
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
-    // Check if reordering list: { items: FeaturedWorkItem[] }
-    if (Array.isArray(body.items)) {
-      await writeFeaturedWorks(body.items);
-      return NextResponse.json({ success: true, items: body.items }, { headers: NO_CACHE_HEADERS });
+    if (body && Array.isArray(body.items)) {
+      const reorderSchema = z.array(z.object({ id: z.string().min(1), order: z.coerce.number().int().optional() })).max(100);
+      const parsed = reorderSchema.safeParse(body.items);
+      if (!parsed.success) {
+        return NextResponse.json({ success: false, message: "Invalid reorder payload" }, { status: 400 });
+      }
+      const existing = await readFeaturedWorks();
+      const orderMap = new Map(parsed.data.map((it, idx) => [it.id, it.order ?? idx + 1]));
+      const updated = existing.map((w) => (orderMap.has(w.id) ? { ...w, order: orderMap.get(w.id)! } : w));
+      updated.sort((a, b) => (a.order || 0) - (b.order || 0));
+      await writeFeaturedWorks(updated);
+      logSecurityEvent({ event: "featured_work_reorder", status: "success", ip });
+      return NextResponse.json({ success: true, items: updated }, { headers: NO_CACHE_HEADERS });
     }
 
-    // Otherwise single item update using already-parsed body
-    if (body && body.id) {
-      return await upsertFeaturedWork(body);
+    if (body && typeof body.id === "string") {
+      const res = await upsertFeaturedWork(body);
+      if (res.ok) logSecurityEvent({ event: "featured_work_update", status: "success", ip, details: body.id });
+      return res;
     }
 
     return NextResponse.json({ success: false, message: "Invalid payload" }, { status: 400 });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to update featured work" },
-      { status: 500, headers: NO_CACHE_HEADERS }
-    );
+  } catch (err) {
+    const msg = err instanceof Error && err.message.includes("image") ? err.message : "Failed to update featured work";
+    return NextResponse.json({ success: false, message: msg }, { status: 400, headers: NO_CACHE_HEADERS });
   }
 }
 
-// DELETE: Remove a featured work card by ID
 export async function DELETE(request: Request) {
-  if (!(await verifyAuth(request))) {
+  const ip = getClientIp(request);
+  if (!(await verifyAdminAuth(request))) {
+    logSecurityEvent({ event: "featured_work_delete", status: "denied", ip });
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
 
@@ -184,16 +171,16 @@ export async function DELETE(request: Request) {
 
     const works = await readFeaturedWorks();
     const filtered = works.filter((w) => w.id !== id);
-
     if (filtered.length === works.length) {
       return NextResponse.json({ success: false, message: "Showcase card not found" }, { status: 404 });
     }
 
     await writeFeaturedWorks(filtered);
+    logSecurityEvent({ event: "featured_work_delete", status: "success", ip, details: id });
     return NextResponse.json({ success: true, message: "Showcase card removed successfully" }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to delete showcase" },
+      { success: false, message: "Failed to delete showcase" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }

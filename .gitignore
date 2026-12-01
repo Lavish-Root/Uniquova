@@ -27,11 +27,15 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env
 .env*.local
 
 # runtime cache & temporary OTP data
 .otp_cache.json
 src/data/.otp_cache.json
+src/data/.rate_limits.json
+src/data/adminConfig.json
+src/data/queries.json
 
 # vercel
 .vercel
@@ -39,3 +43,6 @@ src/data/.otp_cache.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# security audit report (contains weaknesses - keep local only)
+AUDIT.md

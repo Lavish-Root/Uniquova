@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import { z } from "zod";
 import { CompanyInfo, DEFAULT_COMPANY_INFO } from "@/data/agencyData";
+import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
+import { safeUrlSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,28 +16,33 @@ const NO_CACHE_HEADERS = {
 };
 
 const COMPANY_INFO_FILE = path.join(process.cwd(), "src", "data", "companyInfo.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
+const socialLinkSchema = z.object({
+  url: safeUrlSchema.optional(),
+  enabled: z.boolean().optional(),
+});
 
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
+const companyInfoUpdateSchema = z.object({
+  email: z.string().trim().email().max(160).optional(),
+  emailLabel: z.string().trim().max(100).optional(),
+  primaryPhone: z.string().trim().max(40).optional(),
+  primaryPhoneLabel: z.string().trim().max(100).optional(),
+  secondaryPhone: z.string().trim().max(40).optional(),
+  secondaryPhoneLabel: z.string().trim().max(100).optional(),
+  whatsappNumber: z.string().trim().max(40).optional(),
+  whatsappMessage: z.string().trim().max(300).optional(),
+  officeName: z.string().trim().max(120).optional(),
+  address: z.string().trim().max(300).optional(),
+  tagline: z.string().trim().max(200).optional(),
+  socialLinks: z
+    .object({
+      linkedin: socialLinkSchema.optional(),
+      twitter: socialLinkSchema.optional(),
+      instagram: socialLinkSchema.optional(),
+      facebook: socialLinkSchema.optional(),
+    })
+    .optional(),
+});
 
 async function readCompanyInfo(): Promise<CompanyInfo> {
   try {
@@ -46,19 +54,31 @@ async function readCompanyInfo(): Promise<CompanyInfo> {
       socialLinks: {
         linkedin: {
           url: parsed.socialLinks?.linkedin?.url ?? DEFAULT_COMPANY_INFO.socialLinks?.linkedin?.url ?? "",
-          enabled: parsed.socialLinks?.linkedin?.enabled !== undefined ? Boolean(parsed.socialLinks.linkedin.enabled) : true,
+          enabled:
+            parsed.socialLinks?.linkedin?.enabled !== undefined
+              ? Boolean(parsed.socialLinks.linkedin.enabled)
+              : true,
         },
         twitter: {
           url: parsed.socialLinks?.twitter?.url ?? DEFAULT_COMPANY_INFO.socialLinks?.twitter?.url ?? "",
-          enabled: parsed.socialLinks?.twitter?.enabled !== undefined ? Boolean(parsed.socialLinks.twitter.enabled) : true,
+          enabled:
+            parsed.socialLinks?.twitter?.enabled !== undefined
+              ? Boolean(parsed.socialLinks.twitter.enabled)
+              : true,
         },
         instagram: {
           url: parsed.socialLinks?.instagram?.url ?? DEFAULT_COMPANY_INFO.socialLinks?.instagram?.url ?? "",
-          enabled: parsed.socialLinks?.instagram?.enabled !== undefined ? Boolean(parsed.socialLinks.instagram.enabled) : true,
+          enabled:
+            parsed.socialLinks?.instagram?.enabled !== undefined
+              ? Boolean(parsed.socialLinks.instagram.enabled)
+              : true,
         },
         facebook: {
           url: parsed.socialLinks?.facebook?.url ?? DEFAULT_COMPANY_INFO.socialLinks?.facebook?.url ?? "",
-          enabled: parsed.socialLinks?.facebook?.enabled !== undefined ? Boolean(parsed.socialLinks.facebook.enabled) : true,
+          enabled:
+            parsed.socialLinks?.facebook?.enabled !== undefined
+              ? Boolean(parsed.socialLinks.facebook.enabled)
+              : true,
         },
       },
     };
@@ -71,16 +91,15 @@ async function writeCompanyInfo(info: CompanyInfo): Promise<void> {
   await fs.writeFile(COMPANY_INFO_FILE, JSON.stringify(info, null, 2), "utf-8");
 }
 
-// GET: Fetch company info
 export async function GET() {
   try {
     const companyInfo = await readCompanyInfo();
     return NextResponse.json({ success: true, companyInfo }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : "Failed to fetch company info",
+        message: "Failed to fetch company info",
         companyInfo: DEFAULT_COMPANY_INFO,
       },
       { status: 500, headers: NO_CACHE_HEADERS }
@@ -88,7 +107,6 @@ export async function GET() {
   }
 }
 
-// POST or PUT: Update company info (Admin only)
 export async function POST(request: Request) {
   return handleUpdate(request);
 }
@@ -98,52 +116,82 @@ export async function PUT(request: Request) {
 }
 
 async function handleUpdate(request: Request) {
-  const isAuthorized = await verifyAuth(request);
+  const ip = getClientIp(request);
+  const isAuthorized = await verifyAdminAuth(request);
   if (!isAuthorized) {
+    logSecurityEvent({ event: "company_info_update", status: "denied", ip });
     return NextResponse.json(
-      { success: false, message: "Unauthorized. Invalid admin password." },
+      { success: false, message: "Unauthorized. Admin authentication required." },
       { status: 401 }
     );
   }
 
   try {
-    const body = await request.json();
+    const rawBody = await request.json().catch(() => null);
+    const parsed = companyInfoUpdateSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid company information payload." },
+        { status: 400, headers: NO_CACHE_HEADERS }
+      );
+    }
+
+    const body = parsed.data;
     const existing = await readCompanyInfo();
 
     const updated: CompanyInfo = {
-      email: typeof body.email === "string" && body.email.trim() ? body.email.trim() : existing.email,
-      emailLabel: typeof body.emailLabel === "string" ? body.emailLabel.trim() : existing.emailLabel || "Inquiries & RFPs",
-      primaryPhone: typeof body.primaryPhone === "string" && body.primaryPhone.trim() ? body.primaryPhone.trim() : existing.primaryPhone,
-      primaryPhoneLabel: typeof body.primaryPhoneLabel === "string" ? body.primaryPhoneLabel.trim() : existing.primaryPhoneLabel || "Mon – Fri, 9am – 6pm IST",
-      secondaryPhone: typeof body.secondaryPhone === "string" ? body.secondaryPhone.trim() : existing.secondaryPhone,
-      secondaryPhoneLabel: typeof body.secondaryPhoneLabel === "string" ? body.secondaryPhoneLabel.trim() : existing.secondaryPhoneLabel || "Mon – Sat, 9:30 AM – 7:00 PM IST",
-      whatsappNumber: typeof body.whatsappNumber === "string" && body.whatsappNumber.trim() ? body.whatsappNumber.trim() : existing.whatsappNumber,
-      whatsappMessage: typeof body.whatsappMessage === "string" ? body.whatsappMessage.trim() : existing.whatsappMessage,
-      officeName: typeof body.officeName === "string" && body.officeName.trim() ? body.officeName.trim() : existing.officeName,
-      address: typeof body.address === "string" && body.address.trim() ? body.address.trim() : existing.address,
-      tagline: typeof body.tagline === "string" && body.tagline.trim() ? body.tagline.trim() : existing.tagline,
+      email: body.email || existing.email,
+      emailLabel: body.emailLabel !== undefined ? body.emailLabel : existing.emailLabel || "Inquiries & RFPs",
+      primaryPhone: body.primaryPhone || existing.primaryPhone,
+      primaryPhoneLabel:
+        body.primaryPhoneLabel !== undefined
+          ? body.primaryPhoneLabel
+          : existing.primaryPhoneLabel || "Mon – Fri, 9am – 6pm IST",
+      secondaryPhone: body.secondaryPhone !== undefined ? body.secondaryPhone : existing.secondaryPhone,
+      secondaryPhoneLabel:
+        body.secondaryPhoneLabel !== undefined
+          ? body.secondaryPhoneLabel
+          : existing.secondaryPhoneLabel || "Mon – Sat, 9:30 AM – 7:00 PM IST",
+      whatsappNumber: body.whatsappNumber || existing.whatsappNumber,
+      whatsappMessage: body.whatsappMessage !== undefined ? body.whatsappMessage : existing.whatsappMessage,
+      officeName: body.officeName || existing.officeName,
+      address: body.address || existing.address,
+      tagline: body.tagline || existing.tagline,
       socialLinks: {
         linkedin: {
-          url: typeof body.socialLinks?.linkedin?.url === "string" ? body.socialLinks.linkedin.url.trim() : (existing.socialLinks?.linkedin?.url ?? "https://linkedin.com"),
-          enabled: body.socialLinks?.linkedin?.enabled !== undefined ? Boolean(body.socialLinks.linkedin.enabled) : (existing.socialLinks?.linkedin?.enabled ?? true),
+          url: body.socialLinks?.linkedin?.url ?? existing.socialLinks?.linkedin?.url ?? "https://linkedin.com",
+          enabled:
+            body.socialLinks?.linkedin?.enabled !== undefined
+              ? body.socialLinks.linkedin.enabled
+              : existing.socialLinks?.linkedin?.enabled ?? true,
         },
         twitter: {
-          url: typeof body.socialLinks?.twitter?.url === "string" ? body.socialLinks.twitter.url.trim() : (existing.socialLinks?.twitter?.url ?? "https://twitter.com"),
-          enabled: body.socialLinks?.twitter?.enabled !== undefined ? Boolean(body.socialLinks.twitter.enabled) : (existing.socialLinks?.twitter?.enabled ?? true),
+          url: body.socialLinks?.twitter?.url ?? existing.socialLinks?.twitter?.url ?? "https://twitter.com",
+          enabled:
+            body.socialLinks?.twitter?.enabled !== undefined
+              ? body.socialLinks.twitter.enabled
+              : existing.socialLinks?.twitter?.enabled ?? true,
         },
         instagram: {
-          url: typeof body.socialLinks?.instagram?.url === "string" ? body.socialLinks.instagram.url.trim() : (existing.socialLinks?.instagram?.url ?? "https://instagram.com"),
-          enabled: body.socialLinks?.instagram?.enabled !== undefined ? Boolean(body.socialLinks.instagram.enabled) : (existing.socialLinks?.instagram?.enabled ?? true),
+          url: body.socialLinks?.instagram?.url ?? existing.socialLinks?.instagram?.url ?? "https://instagram.com",
+          enabled:
+            body.socialLinks?.instagram?.enabled !== undefined
+              ? body.socialLinks.instagram.enabled
+              : existing.socialLinks?.instagram?.enabled ?? true,
         },
         facebook: {
-          url: typeof body.socialLinks?.facebook?.url === "string" ? body.socialLinks.facebook.url.trim() : (existing.socialLinks?.facebook?.url ?? "https://facebook.com"),
-          enabled: body.socialLinks?.facebook?.enabled !== undefined ? Boolean(body.socialLinks.facebook.enabled) : (existing.socialLinks?.facebook?.enabled ?? true),
+          url: body.socialLinks?.facebook?.url ?? existing.socialLinks?.facebook?.url ?? "https://facebook.com",
+          enabled:
+            body.socialLinks?.facebook?.enabled !== undefined
+              ? body.socialLinks.facebook.enabled
+              : existing.socialLinks?.facebook?.enabled ?? true,
         },
       },
       lastUpdated: new Date().toISOString(),
     };
 
     await writeCompanyInfo(updated);
+    logSecurityEvent({ event: "company_info_update", status: "success", ip });
 
     return NextResponse.json(
       {
@@ -153,12 +201,9 @@ async function handleUpdate(request: Request) {
       },
       { headers: NO_CACHE_HEADERS }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to update company information",
-      },
+      { success: false, message: "Failed to update company information" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }

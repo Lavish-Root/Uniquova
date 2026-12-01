@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
+import { z } from "zod";
 import { CapabilityItem } from "@/data/agencyData";
+import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
+import { slicePaginated } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,28 +17,25 @@ const NO_CACHE_HEADERS = {
 };
 
 const CAPABILITIES_FILE = path.join(process.cwd(), "src", "data", "capabilities.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
+const capabilityCreateSchema = z.object({
+  name: z.string().trim().min(1, "Capability / service name is required.").max(120),
+  category: z.string().trim().min(1, "Category tag is required.").max(100),
+  track: z.union([z.literal(1), z.literal(2)]).optional(),
+  iconKey: z.string().trim().max(60).optional(),
+  order: z.coerce.number().int().min(0).max(1000).optional(),
+  active: z.boolean().optional(),
+});
 
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
+const capabilityUpdateSchema = z.object({
+  id: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1).max(120).optional(),
+  category: z.string().trim().min(1).max(100).optional(),
+  track: z.union([z.literal(1), z.literal(2)]).optional(),
+  iconKey: z.string().trim().max(60).optional(),
+  order: z.coerce.number().int().min(0).max(1000).optional(),
+  active: z.boolean().optional(),
+});
 
 async function readCapabilities(): Promise<CapabilityItem[]> {
   try {
@@ -49,160 +50,144 @@ async function writeCapabilities(items: CapabilityItem[]): Promise<void> {
   await fs.writeFile(CAPABILITIES_FILE, JSON.stringify(items, null, 2), "utf-8");
 }
 
-// GET: Fetch all capabilities
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const capabilities = await readCapabilities();
-    // Sort by track ascending, then order ascending
     capabilities.sort((a, b) => {
       if (a.track !== b.track) return a.track - b.track;
       return (a.order || 0) - (b.order || 0);
     });
-    return NextResponse.json({ success: true, capabilities }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
     return NextResponse.json(
       {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to fetch capabilities",
+        success: true,
+        capabilities: slicePaginated(capabilities, request.url, 100, 100),
+        total: capabilities.length,
       },
+      { headers: NO_CACHE_HEADERS }
+    );
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to fetch capabilities" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
 
-// POST: Add new capability badge (Admin only)
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "capabilities_create", status: "denied", ip });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Admin password required." },
+        { success: false, message: "Unauthorized. Admin authentication required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const { name, category, track, iconKey, order, active } = body;
-
-    if (!name || !name.trim()) {
+    const body = await request.json().catch(() => null);
+    const parsed = capabilityCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Capability / service name is required." },
-        { status: 400 }
-      );
-    }
-
-    if (!category || !category.trim()) {
-      return NextResponse.json(
-        { success: false, message: "Category tag is required." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid capability payload." },
         { status: 400 }
       );
     }
 
     const capabilities = await readCapabilities();
-    const targetTrack = track === 2 ? 2 : 1;
+    const targetTrack = parsed.data.track === 2 ? 2 : 1;
     const itemsInTrack = capabilities.filter((c) => c.track === targetTrack);
-    const nextOrder = order !== undefined ? Number(order) : itemsInTrack.length + 1;
+    const nextOrder = parsed.data.order !== undefined ? parsed.data.order : itemsInTrack.length + 1;
 
     const newCapability: CapabilityItem = {
-      id: `cap_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      name: name.trim(),
-      category: category.trim(),
+      id: `cap_${crypto.randomUUID().slice(0, 8)}`,
+      name: parsed.data.name,
+      category: parsed.data.category,
       track: targetTrack,
-      iconKey: (iconKey || "sparkles").trim().toLowerCase(),
+      iconKey: (parsed.data.iconKey || "sparkles").toLowerCase(),
       order: nextOrder,
-      active: active !== undefined ? Boolean(active) : true,
+      active: parsed.data.active !== undefined ? parsed.data.active : true,
       createdAt: new Date().toISOString(),
     };
 
     capabilities.push(newCapability);
     await writeCapabilities(capabilities);
+    logSecurityEvent({ event: "capabilities_create", status: "success", ip, details: newCapability.id });
 
     return NextResponse.json({
       success: true,
       message: `Capability "${newCapability.name}" added successfully!`,
       capability: newCapability,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to save capability",
-      },
+      { success: false, message: "Failed to save capability" },
       { status: 500 }
     );
   }
 }
 
-// PUT: Update existing capability badge (Admin only)
 export async function PUT(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "capabilities_update", status: "denied", ip });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Admin password required." },
+        { success: false, message: "Unauthorized. Admin authentication required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const { id, name, category, track, iconKey, order, active } = body;
-
-    if (!id) {
+    const body = await request.json().catch(() => null);
+    const parsed = capabilityUpdateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Capability ID is required." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid capability payload." },
         { status: 400 }
       );
     }
 
     const capabilities = await readCapabilities();
-    const index = capabilities.findIndex((c) => c.id === id);
-
+    const index = capabilities.findIndex((c) => c.id === parsed.data.id);
     if (index === -1) {
-      return NextResponse.json(
-        { success: false, message: "Capability not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Capability not found." }, { status: 404 });
     }
 
-    if (name !== undefined) capabilities[index].name = name.trim();
-    if (category !== undefined) capabilities[index].category = category.trim();
-    if (track !== undefined) capabilities[index].track = track === 2 ? 2 : 1;
-    if (iconKey !== undefined) capabilities[index].iconKey = iconKey.trim().toLowerCase();
-    if (order !== undefined) capabilities[index].order = Number(order);
-    if (active !== undefined) capabilities[index].active = Boolean(active);
+    if (parsed.data.name !== undefined) capabilities[index].name = parsed.data.name;
+    if (parsed.data.category !== undefined) capabilities[index].category = parsed.data.category;
+    if (parsed.data.track !== undefined) capabilities[index].track = parsed.data.track === 2 ? 2 : 1;
+    if (parsed.data.iconKey !== undefined) capabilities[index].iconKey = parsed.data.iconKey.toLowerCase();
+    if (parsed.data.order !== undefined) capabilities[index].order = parsed.data.order;
+    if (parsed.data.active !== undefined) capabilities[index].active = parsed.data.active;
 
     await writeCapabilities(capabilities);
+    logSecurityEvent({ event: "capabilities_update", status: "success", ip, details: parsed.data.id });
 
     return NextResponse.json({
       success: true,
       message: `Capability "${capabilities[index].name}" updated successfully!`,
       capability: capabilities[index],
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to update capability",
-      },
+      { success: false, message: "Failed to update capability" },
       { status: 500 }
     );
   }
 }
 
-// DELETE: Delete capability badge (Admin only)
 export async function DELETE(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "capabilities_delete", status: "denied", ip });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Admin password required." },
+        { success: false, message: "Unauthorized. Admin authentication required." },
         { status: 401 }
       );
     }
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Capability ID parameter is required." },
@@ -212,26 +197,20 @@ export async function DELETE(request: Request) {
 
     const capabilities = await readCapabilities();
     const filtered = capabilities.filter((c) => c.id !== id);
-
     if (filtered.length === capabilities.length) {
-      return NextResponse.json(
-        { success: false, message: "Capability not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Capability not found." }, { status: 404 });
     }
 
     await writeCapabilities(filtered);
+    logSecurityEvent({ event: "capabilities_delete", status: "success", ip, details: id });
 
     return NextResponse.json({
       success: true,
       message: "Capability removed successfully.",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Failed to delete capability",
-      },
+      { success: false, message: "Failed to delete capability" },
       { status: 500 }
     );
   }

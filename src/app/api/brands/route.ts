@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
+import { z } from "zod";
 import { BrandPartnerItem } from "@/data/agencyData";
+import { verifyAdminAuth, getClientIp, logSecurityEvent } from "@/lib/auth";
+import { safeUrlSchema, slicePaginated } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,28 +17,27 @@ const NO_CACHE_HEADERS = {
 };
 
 const BRANDS_FILE = path.join(process.cwd(), "src", "data", "brands.json");
-const CONFIG_FILE = path.join(process.cwd(), "src", "data", "adminConfig.json");
 
-async function getAdminPassword(): Promise<string> {
-  let savedPassword = process.env.ADMIN_PASSWORD || "UNIQUOVA_ADMIN_2026";
-  try {
-    const data = await fs.readFile(CONFIG_FILE, "utf-8");
-    const config = JSON.parse(data);
-    if (config.password) {
-      savedPassword = config.password;
-    }
-  } catch {
-    // fallback
-  }
-  return savedPassword;
-}
+const brandCreateSchema = z.object({
+  name: z.string().trim().min(1, "Brand name is required.").max(120),
+  logoUrl: safeUrlSchema.refine((v) => v.trim().length > 0, {
+    message: "Brand logo URL or image upload is required.",
+  }),
+  alt: z.string().trim().max(200).optional(),
+  websiteUrl: safeUrlSchema.optional(),
+  order: z.coerce.number().int().min(0).max(1000).optional(),
+  active: z.boolean().optional(),
+});
 
-async function verifyAuth(request: Request): Promise<boolean> {
-  const adminPassword = request.headers.get("x-admin-password");
-  if (!adminPassword) return false;
-  const currentPassword = await getAdminPassword();
-  return adminPassword === currentPassword;
-}
+const brandUpdateSchema = z.object({
+  id: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1).max(120).optional(),
+  logoUrl: safeUrlSchema.optional(),
+  alt: z.string().trim().max(200).optional(),
+  websiteUrl: safeUrlSchema.optional(),
+  order: z.coerce.number().int().min(0).max(1000).optional(),
+  active: z.boolean().optional(),
+});
 
 async function readBrands(): Promise<BrandPartnerItem[]> {
   try {
@@ -49,149 +52,138 @@ async function writeBrands(brands: BrandPartnerItem[]): Promise<void> {
   await fs.writeFile(BRANDS_FILE, JSON.stringify(brands, null, 2), "utf-8");
 }
 
-// GET: Fetch all brands
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const brands = await readBrands();
-    // Sort by order ascending
     brands.sort((a, b) => (a.order || 0) - (b.order || 0));
-    return NextResponse.json({ success: true, brands }, { headers: NO_CACHE_HEADERS });
-  } catch (error) {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to fetch brands" },
+      { success: true, brands: slicePaginated(brands, request.url, 100, 100), total: brands.length },
+      { headers: NO_CACHE_HEADERS }
+    );
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to fetch brands" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
 }
 
-// POST: Add new brand (Admin only)
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "brands_create", status: "denied", ip });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Admin password required." },
+        { success: false, message: "Unauthorized. Admin authentication required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const { name, logoUrl, alt, websiteUrl, order, active } = body;
-
-    if (!name || !name.trim()) {
+    const body = await request.json().catch(() => null);
+    const parsed = brandCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Brand name is required." },
-        { status: 400 }
-      );
-    }
-
-    if (!logoUrl || !logoUrl.trim()) {
-      return NextResponse.json(
-        { success: false, message: "Brand logo URL or image upload is required." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid brand payload." },
         { status: 400 }
       );
     }
 
     const brands = await readBrands();
-    const nextOrder = order !== undefined ? Number(order) : brands.length + 1;
+    const nextOrder = parsed.data.order !== undefined ? parsed.data.order : brands.length + 1;
 
     const newBrand: BrandPartnerItem = {
-      id: `brand_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      name: name.trim(),
-      logoUrl: logoUrl.trim(),
-      alt: alt?.trim() || `${name.trim()} — Trusted Partner of UNIQUOVA`,
-      websiteUrl: websiteUrl?.trim() || "",
+      id: `brand_${crypto.randomUUID().slice(0, 8)}`,
+      name: parsed.data.name,
+      logoUrl: parsed.data.logoUrl.trim(),
+      alt: parsed.data.alt?.trim() || `${parsed.data.name} — Trusted Partner of UNIQUOVA`,
+      websiteUrl: parsed.data.websiteUrl?.trim() || "",
       order: nextOrder,
-      active: active !== undefined ? Boolean(active) : true,
+      active: parsed.data.active !== undefined ? parsed.data.active : true,
       createdAt: new Date().toISOString(),
     };
 
     brands.push(newBrand);
     await writeBrands(brands);
+    logSecurityEvent({ event: "brands_create", status: "success", ip, details: newBrand.id });
 
     return NextResponse.json({
       success: true,
       message: "Brand partner added successfully",
       brand: newBrand,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to create brand" },
+      { success: false, message: "Failed to create brand" },
       { status: 500 }
     );
   }
 }
 
-// PUT: Update an existing brand (Admin only)
 export async function PUT(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "brands_update", status: "denied", ip });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Admin password required." },
+        { success: false, message: "Unauthorized. Admin authentication required." },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
-    const { id, name, logoUrl, alt, websiteUrl, order, active } = body;
-
-    if (!id) {
+    const body = await request.json().catch(() => null);
+    const parsed = brandUpdateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Brand ID is required for update." },
+        { success: false, message: parsed.error.issues[0]?.message || "Invalid brand payload." },
         { status: 400 }
       );
     }
 
     const brands = await readBrands();
-    const index = brands.findIndex((b) => b.id === id);
-
+    const index = brands.findIndex((b) => b.id === parsed.data.id);
     if (index === -1) {
-      return NextResponse.json(
-        { success: false, message: "Brand not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Brand not found." }, { status: 404 });
     }
 
     brands[index] = {
       ...brands[index],
-      name: name !== undefined ? name.trim() : brands[index].name,
-      logoUrl: logoUrl !== undefined ? logoUrl.trim() : brands[index].logoUrl,
-      alt: alt !== undefined ? alt.trim() : brands[index].alt,
-      websiteUrl: websiteUrl !== undefined ? websiteUrl.trim() : brands[index].websiteUrl,
-      order: order !== undefined ? Number(order) : brands[index].order,
-      active: active !== undefined ? Boolean(active) : brands[index].active,
+      name: parsed.data.name ?? brands[index].name,
+      logoUrl: parsed.data.logoUrl !== undefined ? parsed.data.logoUrl.trim() : brands[index].logoUrl,
+      alt: parsed.data.alt !== undefined ? parsed.data.alt.trim() : brands[index].alt,
+      websiteUrl: parsed.data.websiteUrl !== undefined ? parsed.data.websiteUrl.trim() : brands[index].websiteUrl,
+      order: parsed.data.order !== undefined ? parsed.data.order : brands[index].order,
+      active: parsed.data.active !== undefined ? parsed.data.active : brands[index].active,
     };
 
     await writeBrands(brands);
+    logSecurityEvent({ event: "brands_update", status: "success", ip, details: parsed.data.id });
 
     return NextResponse.json({
       success: true,
       message: "Brand partner updated successfully",
       brand: brands[index],
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to update brand" },
+      { success: false, message: "Failed to update brand" },
       { status: 500 }
     );
   }
 }
 
-// DELETE: Delete a brand (Admin only)
 export async function DELETE(request: Request) {
+  const ip = getClientIp(request);
   try {
-    const isAuthorized = await verifyAuth(request);
-    if (!isAuthorized) {
+    if (!(await verifyAdminAuth(request))) {
+      logSecurityEvent({ event: "brands_delete", status: "denied", ip });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Admin password required." },
+        { success: false, message: "Unauthorized. Admin authentication required." },
         { status: 401 }
       );
     }
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Brand ID query parameter is required." },
@@ -201,23 +193,20 @@ export async function DELETE(request: Request) {
 
     const brands = await readBrands();
     const filtered = brands.filter((b) => b.id !== id);
-
     if (filtered.length === brands.length) {
-      return NextResponse.json(
-        { success: false, message: "Brand not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, message: "Brand not found." }, { status: 404 });
     }
 
     await writeBrands(filtered);
+    logSecurityEvent({ event: "brands_delete", status: "success", ip, details: id });
 
     return NextResponse.json({
       success: true,
       message: "Brand deleted successfully",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : "Failed to delete brand" },
+      { success: false, message: "Failed to delete brand" },
       { status: 500 }
     );
   }

@@ -1,17 +1,42 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import crypto from "crypto";
+import {
+  sha256,
+  timingSafeCompare,
+  getClientIp,
+  checkRateLimit,
+  logSecurityEvent,
+  verifyOrigin,
+} from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 const OTP_CACHE_FILE = path.join(process.cwd(), "src", "data", ".otp_cache.json");
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { otp } = body;
+  const ip = getClientIp(request);
 
-    if (!otp || typeof otp !== "string" || otp.trim().length !== 6) {
+  try {
+    if (!verifyOrigin(request)) {
+      return NextResponse.json({ success: false, message: "Forbidden origin." }, { status: 403 });
+    }
+
+    const limit = await checkRateLimit(`otp_verify:${ip}`, 6, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      logSecurityEvent({ event: "otp_verify", status: "rate_limited", ip });
+      return NextResponse.json(
+        { success: false, message: "Too many verification attempts. Please try again later." },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    const rawOtp = typeof body?.otp === "string" ? body.otp : typeof body?.code === "string" ? body.code : "";
+    const normalizedOtp = rawOtp.trim();
+
+    if (!/^\d{6}$/.test(normalizedOtp)) {
       return NextResponse.json(
         { success: false, message: "Please enter a valid 6-digit verification code." },
         { status: 400 }
@@ -19,12 +44,12 @@ export async function POST(request: Request) {
     }
 
     let otpData: {
-      otp: string;
-      email: string;
+      otpHash?: string;
       expiresAt: number;
       attempts: number;
-      resetToken?: string;
+      resetTokenHash?: string;
       resetExpiresAt?: number;
+      lastSentAt?: number;
     } | null = null;
 
     try {
@@ -40,16 +65,16 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!otpData) {
+    if (!otpData || !otpData.otpHash) {
       return NextResponse.json(
         { success: false, message: "No active verification code found." },
         { status: 400 }
       );
     }
 
-    // Check expiration
     if (Date.now() > otpData.expiresAt) {
       await fs.unlink(OTP_CACHE_FILE).catch(() => {});
+      logSecurityEvent({ event: "otp_verify", status: "denied", ip, details: "expired" });
       return NextResponse.json(
         {
           success: false,
@@ -59,10 +84,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check attempts limit
     otpData.attempts = (otpData.attempts || 0) + 1;
     if (otpData.attempts > 3) {
       await fs.unlink(OTP_CACHE_FILE).catch(() => {});
+      logSecurityEvent({ event: "otp_verify", status: "denied", ip, details: "max_attempts" });
       return NextResponse.json(
         {
           success: false,
@@ -72,10 +97,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate OTP match
-    if (otp.trim() !== otpData.otp.trim()) {
+    const candidateHash = sha256(normalizedOtp);
+    if (!timingSafeCompare(candidateHash, otpData.otpHash)) {
       await fs.writeFile(OTP_CACHE_FILE, JSON.stringify(otpData, null, 2), "utf-8");
       const remaining = 3 - otpData.attempts;
+      logSecurityEvent({ event: "otp_verify", status: "denied", ip, details: "mismatch" });
       return NextResponse.json(
         {
           success: false,
@@ -85,24 +111,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // OTP is valid! Issue temporary reset token valid for 10 minutes
-    const resetToken = `rst_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    otpData.resetToken = resetToken;
-    otpData.resetExpiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+    // Cryptographically strong single-use reset token (stored hashed on disk)
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    otpData.resetTokenHash = sha256(resetToken);
+    otpData.resetExpiresAt = Date.now() + 10 * 60 * 1000;
+    delete otpData.otpHash; // OTP cannot be reused
 
     await fs.writeFile(OTP_CACHE_FILE, JSON.stringify(otpData, null, 2), "utf-8");
+    logSecurityEvent({ event: "otp_verify", status: "success", ip });
 
     return NextResponse.json({
       success: true,
       resetToken,
       message: "OTP verified successfully! You may now set your new password.",
     });
-  } catch (error) {
+  } catch {
+    logSecurityEvent({ event: "otp_verify", status: "error", ip });
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Internal server error during verification",
-      },
+      { success: false, message: "Internal server error during verification." },
       { status: 500 }
     );
   }

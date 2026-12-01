@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactModal from "@/components/ContactModal";
+import FormSecurity from "@/components/FormSecurity";
 import {
   Star,
   CheckCircle2,
@@ -47,6 +48,8 @@ export default function FeedbackClient() {
   });
 
   const [hoverRating, setHoverRating] = useState(0);
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -138,7 +141,11 @@ export default function FeedbackClient() {
       const response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          _hp: honeypot,
+          cfTurnstileToken: turnstileToken,
+        }),
       });
 
       const result = await response.json();
@@ -411,6 +418,12 @@ export default function FeedbackClient() {
                       className="w-full p-4 rounded-xl border border-border text-sm text-dark bg-white placeholder:text-dark-muted/60 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
+
+                  <FormSecurity
+                    honeypotValue={honeypot}
+                    onHoneypotChange={setHoneypot}
+                    onTurnstileToken={setTurnstileToken}
+                  />
 
                   {/* Submit Button */}
                   <button
