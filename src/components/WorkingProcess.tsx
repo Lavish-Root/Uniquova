@@ -1,29 +1,54 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { Compass, Lightbulb, Code2, Rocket, ArrowRight, ChevronDown } from "lucide-react";
 import { PROCESS_STEPS } from "@/data/agencyData";
 
 const stepIcons = [Compass, Lightbulb, Code2, Rocket];
 
 const STEP_IMAGES: Record<string, string> = {
-  "01": "/images/pillars/business_focused.jpg",
-  "02": "/images/pillars/creative_thinking.jpg",
-  "03": "/images/pillars/tech_execution.jpg",
-  "04": "/images/pillars/scalable.jpg",
+  "01": "/images/process/discover.png",
+  "02": "/images/process/strategize.png",
+  "03": "/images/process/create.png",
+  "04": "/images/process/grow.png",
 };
 
 export default function WorkingProcess() {
   const [activePanel, setActivePanel] = useState<string>("intro");
   const [activeMobileStep, setActiveMobileStep] = useState<string>("");
   const desktopGridRef = useRef<HTMLDivElement>(null);
-  const isDesktopInView = useInView(desktopGridRef, { once: true, amount: 0.25 });
+  const [isDesktopInView, setIsDesktopInView] = useState(false);
+
+  // Trigger intro only when scrolling down into the section; stay static when scrolling up from below,
+  // and reset silently only once the section is completely below the viewport again.
+  useEffect(() => {
+    const checkPosition = () => {
+      const el = desktopGridRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      if (rect.top >= vh) {
+        setIsDesktopInView(false);
+      } else if (rect.top <= vh * 0.85 && rect.bottom > 0) {
+        setIsDesktopInView(true);
+      }
+    };
+
+    checkPosition();
+    window.addEventListener("scroll", checkPosition, { passive: true });
+    window.addEventListener("resize", checkPosition, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkPosition);
+      window.removeEventListener("resize", checkPosition);
+    };
+  }, []);
 
   const isIntroActive = activePanel === "intro";
 
   return (
-    <section className="py-8 sm:py-10 lg:py-14 bg-[#FAF9FF] relative overflow-hidden">
+    <section className="py-12 sm:py-16 lg:py-20 bg-[#FAF9FF] relative overflow-hidden">
       {/* Subtle ambient background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -66,7 +91,7 @@ export default function WorkingProcess() {
                 Our Working <span className="text-[#E6DCFF]">Process</span>
               </h2>
 
-              <p className="text-white/90 text-sm sm:text-base font-normal leading-relaxed">
+              <p className="text-white/90 text-base sm:text-lg font-normal leading-relaxed">
                 A battle-tested four-step execution framework designed to eliminate
                 guesswork, accelerate delivery, and ensure long-term commercial
                 success.
@@ -169,16 +194,15 @@ export default function WorkingProcess() {
                           </div>
                         )}
 
-                        {/* Clean Visual Showcase Image */}
-                        <div className="relative h-44 sm:h-52 w-full rounded-2xl overflow-hidden border border-border/70 shadow-sm bg-softBg">
+                        {/* Borderless 3D Showcase Illustration */}
+                        <div className="relative h-56 sm:h-64 w-full flex items-center justify-center">
                           <img
                             src={stepImage}
                             alt={`${step.title} — ${step.subtitle}`}
-                            className="w-full h-full object-cover object-center filter contrast-[1.03] brightness-[1.02]"
+                            className="w-full h-full object-contain object-center drop-shadow-[0_14px_26px_rgba(117,69,245,0.14)] filter contrast-[1.03]"
                             loading="eager"
                             decoding="async"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent pointer-events-none" />
                         </div>
                       </div>
                     </div>
@@ -207,11 +231,15 @@ export default function WorkingProcess() {
                   }
                 : { opacity: 0, x: 90 }
             }
-            transition={{
-              duration: 0.65,
-              times: [0, 0.55, 0.8, 1],
-              ease: "easeOut",
-            }}
+            transition={
+              isDesktopInView
+                ? {
+                    duration: 0.65,
+                    times: [0, 0.55, 0.8, 1],
+                    ease: "easeOut",
+                  }
+                : { duration: 0 }
+            }
             onClick={() => setActivePanel("intro")}
             onMouseEnter={() => setActivePanel("intro")}
             style={{
@@ -277,7 +305,7 @@ export default function WorkingProcess() {
                 Our Working <span className="text-[#E6DCFF]">Process</span>
               </h2>
 
-              <p className="text-white/90 text-sm sm:text-base lg:text-lg font-normal leading-relaxed max-w-lg mb-8">
+              <p className="text-white/90 text-base sm:text-lg font-normal leading-relaxed max-w-lg mb-8">
                 A battle-tested four-step execution framework designed to eliminate
                 guesswork, accelerate delivery, and ensure long-term commercial
                 success.
@@ -318,12 +346,16 @@ export default function WorkingProcess() {
                       }
                     : { opacity: 0, x: 130 }
                 }
-                transition={{
-                  duration: 0.55,
-                  delay: 0.22 + idx * 0.14,
-                  times: [0, 0.52, 0.78, 1],
-                  ease: "easeOut",
-                }}
+                transition={
+                  isDesktopInView
+                    ? {
+                        duration: 0.55,
+                        delay: 0.22 + idx * 0.14,
+                        times: [0, 0.52, 0.78, 1],
+                        ease: "easeOut",
+                      }
+                    : { duration: 0 }
+                }
                 onClick={() => setActivePanel(step.number)}
                 onMouseEnter={() => setActivePanel(step.number)}
                 style={{
@@ -381,16 +413,15 @@ export default function WorkingProcess() {
                     </p>
                   </div>
 
-                  {/* RIGHT: Fixed-aspect Image Container (Never stretches or distorts during panel expansion) */}
-                  <div className="w-full sm:w-[270px] lg:w-[300px] xl:w-[360px] h-52 sm:h-[280px] lg:h-[340px] relative rounded-2xl overflow-hidden border border-border/70 shadow-md shrink-0 z-10 bg-softBg">
+                  {/* RIGHT: Borderless Floating 3D Illustration */}
+                  <div className="w-full sm:w-[290px] lg:w-[300px] xl:w-[380px] h-56 sm:h-[300px] lg:h-[350px] relative shrink-0 z-10 flex items-center justify-center">
                     <img
                       src={stepImage}
                       alt={`${step.title} — ${step.subtitle}`}
-                      className="w-full h-full object-cover object-center filter contrast-[1.03]"
+                      className="w-full h-full object-contain object-center drop-shadow-[0_18px_32px_rgba(117,69,245,0.16)] filter contrast-[1.03]"
                       loading="eager"
                       decoding="async"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/15 via-transparent to-transparent pointer-events-none" />
                   </div>
                 </div>
               </motion.div>
