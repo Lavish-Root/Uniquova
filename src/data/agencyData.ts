@@ -1057,7 +1057,7 @@ export const FAQ_DATA = [
   },
   {
     q: "How long does a project take?",
-    a: "Timelines depend on the project scale: brand identities and marketing creative sprints typically take 1 to 3 weeks; custom high-performance websites take 3 to 6 weeks; comprehensive e-commerce overhauls take 2 to 4 weeks; and mobile application builds range from 6 to 12 weeks with bi-weekly testable milestones.",
+    a: "Timelines depend on the project scale: brand identities and marketing creative sprints typically take 1 to 3 weeks; custom high-performance websites take 1 to 2 weeks; comprehensive e-commerce overhauls take 1 to 2 weeks; and mobile application builds take 1 to 2 weeks with regular testable milestones.",
   },
   {
     q: "Do you provide ongoing support?",

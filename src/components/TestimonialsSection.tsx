@@ -194,9 +194,9 @@ export default function TestimonialsSection() {
           extra={
             <Link
               href="/feedback"
-              className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-primary-dark bg-white hover:bg-primary-light/50 px-4 py-2 rounded-full border border-primary/20 shadow-xs transition-colors"
+              className="inline-flex items-center gap-2.5 text-sm sm:text-base font-bold text-primary hover:text-primary-dark bg-white hover:bg-primary-light/50 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full border border-primary/20 shadow-xs transition-colors"
             >
-              <MessageSquarePlus className="w-3.5 h-3.5 text-primary" />
+              <MessageSquarePlus className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               <span>Are you a client? Submit your verified review</span>
             </Link>
           }

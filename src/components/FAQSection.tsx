@@ -85,20 +85,20 @@ export default function FAQSection({ onOpenContact }: FAQSectionProps) {
         </div>
 
         {/* Additional inquiry prompt */}
-        <div className="mt-8 sm:mt-12 text-center bg-white rounded-2xl p-5 sm:p-6 border border-border flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
-              <MessageCircle className="w-5 h-5" />
+        <div className="mt-8 sm:mt-12 text-center bg-white rounded-2xl p-6 sm:p-7 border border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
+              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="text-left">
-              <p className="text-sm font-bold text-dark">Have a custom question not listed here?</p>
-              <p className="text-xs text-dark-muted">Speak directly with our digital team.</p>
+              <p className="text-base sm:text-lg font-bold text-dark">Have a custom question not listed here?</p>
+              <p className="text-sm text-dark-muted mt-0.5">Speak directly with our digital team.</p>
             </div>
           </div>
 
           <button
             onClick={onOpenContact}
-            className="text-xs font-bold text-primary hover:text-primary-dark px-5 py-2.5 rounded-full bg-softBg hover:bg-primary-light border border-primary/20 transition-colors"
+            className="text-sm sm:text-base font-bold text-primary hover:text-primary-dark px-6 py-3 rounded-full bg-softBg hover:bg-primary-light border border-primary/20 transition-colors cursor-pointer shrink-0"
           >
             Ask a Specialist
           </button>
