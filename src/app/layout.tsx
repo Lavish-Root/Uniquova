@@ -79,7 +79,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body className={`${liberationSerif.variable} font-sans bg-white text-dark antialiased selection:bg-primary/20 selection:text-primary-dark`}>
         <GlobalPageLoader />
         {children}

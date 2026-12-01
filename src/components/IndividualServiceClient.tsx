@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactCTA from "@/components/ContactCTA";
@@ -17,6 +18,28 @@ import { ServiceItem, SERVICE_BG_IMAGES } from "@/data/agencyData";
 interface IndividualServiceClientProps {
   service: ServiceItem;
 }
+
+const staggerContainer = (stagger = 0.09) => ({
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: stagger,
+      delayChildren: 0.05,
+    },
+  },
+});
+
+const fadeInCard = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.45,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
 
 export default function IndividualServiceClient({ service }: IndividualServiceClientProps) {
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -148,10 +171,17 @@ export default function IndividualServiceClient({ service }: IndividualServiceCl
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div
+            variants={staggerContainer(0.09)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {service.features.map((feature, idx) => (
-              <div
+              <motion.div
                 key={idx}
+                variants={fadeInCard}
                 className="bg-[#FAF9FF] p-6 rounded-2xl border border-border flex items-start gap-3.5 hover:border-primary/40 hover:bg-white hover:shadow-card transition-all"
               >
                 <div className="w-8 h-8 rounded-lg bg-primary-light text-primary flex items-center justify-center shrink-0 mt-0.5">
@@ -163,9 +193,9 @@ export default function IndividualServiceClient({ service }: IndividualServiceCl
                     Handled end-to-end by experienced in-house specialists.
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -245,10 +275,17 @@ export default function IndividualServiceClient({ service }: IndividualServiceCl
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <motion.div
+            variants={staggerContainer(0.12)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          >
             {service.workflow.map((wf) => (
-              <div
+              <motion.div
                 key={wf.step}
+                variants={fadeInCard}
                 className="p-6 rounded-3xl bg-[#FAF9FF] border border-border hover:border-primary/40 transition-all flex flex-col justify-between"
               >
                 <div>
@@ -258,9 +295,9 @@ export default function IndividualServiceClient({ service }: IndividualServiceCl
                   <h3 className="text-lg font-bold text-dark mb-2">{wf.title}</h3>
                   <p className="text-xs text-dark-muted leading-relaxed">{wf.desc}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
