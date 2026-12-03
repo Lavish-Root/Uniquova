@@ -933,7 +933,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@vikram_singhania",
     role: "Founder & CEO",
     company: "Aurum Retail Labs",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-1.jpg",
     quote:
       "UNIQUOVA took our Amazon store from ₹4 Lakhs/month to over ₹32 Lakhs in under six months. Their marketplace team manages everything from PPC to A+ listings with incredible precision. Truly world-class execution.",
     rating: 5,
@@ -946,7 +946,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@elena_rostova",
     role: "VP of Product",
     company: "Synapse Cloud Systems",
-    avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-2.jpg",
     quote:
       "We hired UNIQUOVA to re-engineer our customer-facing web platform in Next.js. The page load speed dropped by 70%, and our lead conversions doubled within weeks. Their engineering discipline is exceptional.",
     rating: 5,
@@ -959,7 +959,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@marcus_vance",
     role: "Managing Director",
     company: "Vance & Sterling Ventures",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-3.jpg",
     quote:
       "The brand identity UNIQUOVA developed for our venture fund has set us apart on an international scale. Clean, minimalist, and commanding. We regularly receive compliments from our global partners.",
     rating: 5,
@@ -972,7 +972,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@pooja_hegde",
     role: "Head of Marketing",
     company: "Kira Botanicals",
-    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-4.jpg",
     quote:
       "Their graphic designing team produces scroll-stopping creatives at astonishing speed. Our Meta ad CPA reduced by 34% after running UNIQUOVA's new ad variants. They feel like a core part of our internal team.",
     rating: 5,
@@ -985,7 +985,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@aamir_k",
     role: "Co-Founder",
     company: "Pulse Logistics Tech",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-5.jpg",
     quote:
       "The mobile application UNIQUOVA engineered for our fleet operators has 99.9% crash-free sessions across both iOS and Android. Smooth 60fps animations and seamless offline data synchronization.",
     rating: 5,
@@ -998,7 +998,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@sayantan_b",
     role: "E-Commerce Director",
     company: "Apex D2C Brands",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-6.jpg",
     quote:
       "Managing Flipkart and Amazon simultaneously used to be a logistics nightmare. UNIQUOVA restructured our catalogs, lowered our ACoS by 28%, and won the buy-box consistently.",
     rating: 5,
@@ -1011,7 +1011,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@shreya_dhomane",
     role: "Product Lead",
     company: "Nova FinTech",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-7.jpg",
     quote:
       "The level of detail in UNIQUOVA's micro-animations and clean UI design systems is unmatched. It's rare to find an agency that balances cinematic visual craft and high performance this well.",
     rating: 5,
@@ -1024,7 +1024,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@priti_verma",
     role: "Creative Producer",
     company: "Velvet Luxe Studio",
-    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-8.jpg",
     quote:
       "Great communication, pixel-perfect design deliverables, and high-converting marketing collaterals. UNIQUOVA helped us launch our summer campaign two weeks ahead of schedule.",
     rating: 5,
@@ -1037,7 +1037,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     handle: "@aarya_singh",
     role: "Founder",
     company: "Zest Pure Living",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+    avatar: "/images/avatars/review-9.jpg",
     quote:
       "From brand positioning and logo design to our Shopify Plus store, UNIQUOVA built an identity that immediately resonated with our global audience. Highly recommend their strategic team.",
     rating: 5,
@@ -1127,28 +1127,24 @@ export const DEFAULT_HERO_TRUST: HeroTrustConfig = {
   ratingLabel: "(Client Rating)",
   avatars: [
     {
-      avatar:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80",
+      avatar: "/images/avatars/hero-client-1.jpg",
       name: "Ananya",
       alt: "UNIQUOVA Client Partner — E-commerce Brand Founder",
     },
     {
-      avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80",
-      name: "Marcus",
-      alt: "UNIQUOVA Client Partner — Tech Enterprise Director",
+      avatar: "/images/avatars/hero-client-2.jpg",
+      name: "Rohan",
+      alt: "UNIQUOVA Client Partner — Tech Startup Founder",
     },
     {
-      avatar:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&auto=format&fit=crop&q=80",
-      name: "Elena",
-      alt: "UNIQUOVA Client Partner — D2C Brand Leader",
+      avatar: "/images/avatars/hero-client-3.jpg",
+      name: "Meera",
+      alt: "UNIQUOVA Client Partner — D2C Brand Director",
     },
     {
-      avatar:
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&auto=format&fit=crop&q=80",
-      name: "Pooja",
-      alt: "UNIQUOVA Client Partner — Global Retail Executive",
+      avatar: "/images/avatars/hero-client-4.jpg",
+      name: "Vikram",
+      alt: "UNIQUOVA Client Partner — Retail Executive Partner",
     },
   ],
 };

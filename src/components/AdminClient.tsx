@@ -191,12 +191,12 @@ const MEDIA_PRESETS = [
 ];
 
 const AVATAR_PRESETS = [
-  { label: "Male Executive", url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80" },
-  { label: "Female Executive", url: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80" },
-  { label: "Tech Director", url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80" },
-  { label: "Product Lead", url: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80" },
-  { label: "Founder Woman", url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" },
-  { label: "Creative Director", url: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80" },
+  { label: "Male Founder", url: "/images/avatars/review-1.jpg" },
+  { label: "Female Marketing", url: "/images/avatars/review-4.jpg" },
+  { label: "Tech Co-Founder", url: "/images/avatars/review-5.jpg" },
+  { label: "Product Lead", url: "/images/avatars/review-7.jpg" },
+  { label: "Creative Producer", url: "/images/avatars/review-8.jpg" },
+  { label: "Retail Director", url: "/images/avatars/review-6.jpg" },
 ];
 
 const BRAND_LOGO_PRESETS = [
@@ -3046,7 +3046,7 @@ export default function AdminClient({ initialAuthenticated = false }: { initialA
       return;
     }
     const nextItem: HeroTrustAvatar = {
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop&q=80",
+      avatar: "/images/avatars/hero-client-1.jpg",
       name: `Client ${current.avatars.length + 1}`,
       alt: `UNIQUOVA Client Partner ${current.avatars.length + 1}`,
     };
